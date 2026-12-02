@@ -1,0 +1,28 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+build/
+dist/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Secrets and environment configuration
+.env
+.env.local
+.env.*.local
+*.sqlite
+*.db
+
+# Test suites and caches
+.pytest_cache/
+.coverage
+htmlcov/
+tests/
+e2e_tests/
+*.log

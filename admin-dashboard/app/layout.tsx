@@ -1,0 +1,33 @@
+import type { Metadata } from "next";
+import "./globals.css";
+import { LanguageProvider } from "@/components/providers/LanguageProvider";
+import { Sidebar } from "@/components/layout/sidebar";
+
+export const metadata: Metadata = {
+  title: "عين المنيا - لوحة تحكم الإدارة والعمليات البلدية",
+  description:
+    "منظومة إدارة البلاغات البلدية والتحقق الذكي بالذكاء الاصطناعي - محافظة المنيا",
+};
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <html lang="ar" dir="rtl" suppressHydrationWarning>
+      <body className="min-h-screen bg-background text-foreground antialiased selection:bg-primary/20 selection:text-primary">
+        <LanguageProvider>
+          <div className="flex min-h-screen">
+            <Sidebar />
+            <div className="flex-1 flex flex-col min-w-0">
+              <main className="flex-1 p-6 md:p-8 space-y-6 overflow-y-auto">
+                {children}
+              </main>
+            </div>
+          </div>
+        </LanguageProvider>
+      </body>
+    </html>
+  );
+}
