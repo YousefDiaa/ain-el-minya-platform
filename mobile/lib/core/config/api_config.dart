@@ -1,5 +1,3 @@
-import 'package:flutter/foundation.dart';
-
 /// API configuration and endpoints matching backend routes.
 class ApiConfig {
   ApiConfig._();
@@ -8,13 +6,9 @@ class ApiConfig {
     const fromEnv = String.fromEnvironment('API_BASE_URL');
     if (fromEnv.isNotEmpty) return fromEnv;
 
-    // On Web (Chrome) and Windows, localhost points directly to the running backend
-    if (kIsWeb || defaultTargetPlatform == TargetPlatform.windows) {
-      return 'http://localhost:8000/api/v1';
-    }
-
-    // Android emulator uses 10.0.2.2 to access host PC's localhost
-    return 'http://10.0.2.2:8000/api/v1';
+    // Hosted backend (Render free plan). Override with --dart-define=API_BASE_URL=...
+    // for local development, e.g. http://10.0.2.2:8000/api/v1 on the Android emulator.
+    return 'https://ain-el-minya-api.onrender.com/api/v1';
   }
 
   static String formatPhotoUrl(String? url) {

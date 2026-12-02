@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/config/theme.dart';
@@ -43,59 +45,79 @@ class HomeShellScreen extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final selectedIndex = _calculateSelectedIndex(context);
 
+    final dark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
+      extendBody: true,
       body: child,
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-      floatingActionButton: FloatingActionButton(
-        elevation: 4,
-        backgroundColor: AppTheme.civicGreen,
-        foregroundColor: Colors.white,
-        onPressed: () => context.push(RoutePaths.reportCamera),
-        child: const Icon(Icons.add_a_photo_rounded, size: 28),
-      ),
-      bottomNavigationBar: BottomAppBar(
-        shape: const CircularNotchedRectangle(),
-        notchMargin: 8.0,
-        clipBehavior: Clip.antiAlias,
-        child: SizedBox(
-          height: 60,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              _buildNavItem(
-                context,
-                index: 0,
-                icon: Icons.map_outlined,
-                activeIcon: Icons.map_rounded,
-                label: l10n.navMap,
-                isSelected: selectedIndex == 0,
+      bottomNavigationBar: ClipRect(
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+          child: Container(
+            decoration: BoxDecoration(
+              color: (dark ? const Color(0xFF1C1C1E) : Colors.white)
+                  .withValues(alpha: 0.86),
+              border: Border(
+                top: BorderSide(
+                  color: dark ? const Color(0xFF38383A) : AppTheme.separator,
+                  width: 0.5,
+                ),
               ),
-              _buildNavItem(
-                context,
-                index: 1,
-                icon: Icons.assignment_outlined,
-                activeIcon: Icons.assignment_rounded,
-                label: l10n.navMyReports,
-                isSelected: selectedIndex == 1,
+            ),
+            child: SafeArea(
+              top: false,
+              child: SizedBox(
+                height: 62,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                  children: [
+                    _buildNavItem(context,
+                        index: 0,
+                        icon: Icons.map_outlined,
+                        activeIcon: Icons.map_rounded,
+                        label: l10n.navMap,
+                        isSelected: selectedIndex == 0),
+                    _buildNavItem(context,
+                        index: 1,
+                        icon: Icons.assignment_outlined,
+                        activeIcon: Icons.assignment_rounded,
+                        label: l10n.navMyReports,
+                        isSelected: selectedIndex == 1),
+                    GestureDetector(
+                      onTap: () => context.push(RoutePaths.reportCamera),
+                      child: Container(
+                        width: 52,
+                        height: 52,
+                        decoration: BoxDecoration(
+                          color: AppTheme.civicGreen,
+                          borderRadius: BorderRadius.circular(18),
+                          boxShadow: [
+                            BoxShadow(
+                              color: AppTheme.civicGreen.withValues(alpha: 0.35),
+                              blurRadius: 12,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: const Icon(Icons.add_a_photo_rounded,
+                            color: Colors.white, size: 24),
+                      ),
+                    ),
+                    _buildNavItem(context,
+                        index: 3,
+                        icon: Icons.notifications_outlined,
+                        activeIcon: Icons.notifications_rounded,
+                        label: l10n.navNotifications,
+                        isSelected: selectedIndex == 3),
+                    _buildNavItem(context,
+                        index: 4,
+                        icon: Icons.person_outline_rounded,
+                        activeIcon: Icons.person_rounded,
+                        label: l10n.navProfile,
+                        isSelected: selectedIndex == 4),
+                  ],
+                ),
               ),
-              const SizedBox(width: 48), // Gap for center floating action button
-              _buildNavItem(
-                context,
-                index: 3,
-                icon: Icons.notifications_outlined,
-                activeIcon: Icons.notifications_rounded,
-                label: l10n.navNotifications,
-                isSelected: selectedIndex == 3,
-              ),
-              _buildNavItem(
-                context,
-                index: 4,
-                icon: Icons.person_outline_rounded,
-                activeIcon: Icons.person_rounded,
-                label: l10n.navProfile,
-                isSelected: selectedIndex == 4,
-              ),
-            ],
+            ),
           ),
         ),
       ),
@@ -110,7 +132,7 @@ class HomeShellScreen extends StatelessWidget {
     required String label,
     required bool isSelected,
   }) {
-    final color = isSelected ? AppTheme.civicGreen : Colors.grey;
+    final color = isSelected ? AppTheme.civicGreen : const Color(0xFF8E8E93);
 
     return InkWell(
       onTap: () => _onItemTapped(index, context),
@@ -124,7 +146,7 @@ class HomeShellScreen extends StatelessWidget {
             label,
             style: TextStyle(
               fontSize: 10,
-              fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+              fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
               color: color,
             ),
           ),

@@ -22,17 +22,17 @@ export function KpiCards({ kpis, isArabic = true }: KpiCardsProps) {
       id: "total",
       label: isArabic ? "إجمالي البلاغات" : "Total Reports",
       value: kpis.total_reports.toLocaleString(),
-      subtext: isArabic ? "+14% هذا الشهر" : "+14% this month",
+      subtext: isArabic ? "كل البلاغات المسجلة" : "All recorded reports",
       icon: FileText,
-      color: "text-blue-600 bg-blue-50 dark:bg-blue-950/40 border-blue-200 dark:border-blue-800",
+      color: "text-white bg-[#0A84FF] shadow-[0_3px_10px_rgba(10,132,255,0.4)]",
     },
     {
       id: "resolved",
       label: isArabic ? "تم الحل بنجاح" : "Resolved Reports",
       value: `${kpis.resolved_count} (${kpis.resolved_percentage}%)`,
-      subtext: isArabic ? "معدل إنجاز متميز" : "High completion rate",
+      subtext: isArabic ? "من إجمالي البلاغات" : "Of all reports",
       icon: CheckCircle2,
-      color: "text-emerald-600 bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800",
+      color: "text-white bg-[#30D158] shadow-[0_3px_10px_rgba(48,209,88,0.4)]",
     },
     {
       id: "pending",
@@ -40,7 +40,7 @@ export function KpiCards({ kpis, isArabic = true }: KpiCardsProps) {
       value: kpis.pending_count.toLocaleString(),
       subtext: isArabic ? "بلاغات نشطة ميدانياً" : "Active field tickets",
       icon: Clock,
-      color: "text-amber-600 bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800",
+      color: "text-white bg-[#FF9F0A] shadow-[0_3px_10px_rgba(255,159,10,0.4)]",
     },
     {
       id: "escalated",
@@ -48,7 +48,7 @@ export function KpiCards({ kpis, isArabic = true }: KpiCardsProps) {
       value: kpis.escalated_count.toLocaleString(),
       subtext: isArabic ? "تجاوزت مهلة SLA" : "Breached SLA deadline",
       icon: AlertTriangle,
-      color: "text-red-600 bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-800",
+      color: "text-white bg-[#FF453A] shadow-[0_3px_10px_rgba(255,69,58,0.4)]",
       alert: kpis.escalated_count > 0,
     },
     {
@@ -57,7 +57,7 @@ export function KpiCards({ kpis, isArabic = true }: KpiCardsProps) {
       value: isArabic ? `${kpis.avg_resolution_hours} ساعة` : `${kpis.avg_resolution_hours} hrs`,
       subtext: isArabic ? "مقارنة بالهدف (48 س)" : "Target: 48 hours",
       icon: Timer,
-      color: "text-indigo-600 bg-indigo-50 dark:bg-indigo-950/40 border-indigo-200 dark:border-indigo-800",
+      color: "text-white bg-[#5E5CE6] shadow-[0_3px_10px_rgba(94,92,230,0.4)]",
     },
     {
       id: "ai_accuracy",
@@ -65,7 +65,7 @@ export function KpiCards({ kpis, isArabic = true }: KpiCardsProps) {
       value: `${kpis.ai_accuracy}%`,
       subtext: isArabic ? "تصنيف وتوجيه آلي" : "Auto classification",
       icon: Sparkles,
-      color: "text-purple-600 bg-purple-50 dark:bg-purple-950/40 border-purple-200 dark:border-purple-800",
+      color: "text-white bg-[#BF5AF2] shadow-[0_3px_10px_rgba(191,90,242,0.4)]",
     },
   ];
 
@@ -76,19 +76,19 @@ export function KpiCards({ kpis, isArabic = true }: KpiCardsProps) {
         return (
           <div
             key={c.id}
-            className={`p-4 rounded-xl border bg-card shadow-xs hover:shadow-md transition-shadow relative overflow-hidden ${
-              c.alert ? "border-red-300 ring-1 ring-red-400" : ""
+            className={`p-4 ios-card hover:shadow-[0_4px_20px_rgba(0,0,0,0.09)] hover:-translate-y-0.5 transition-all duration-200 relative overflow-hidden ${
+              c.alert ? "ring-2 ring-[#FF453A]/60" : ""
             }`}
           >
             <div className="flex items-center justify-between mb-2">
               <span className="text-xs font-semibold text-muted-foreground line-clamp-1">
                 {c.label}
               </span>
-              <div className={`p-2 rounded-lg border ${c.color}`}>
-                <IconComponent className="w-4 h-4" />
+              <div className={`ios-squircle-icon ${c.color}`}>
+                <IconComponent className="w-4 h-4" strokeWidth={2.2} />
               </div>
             </div>
-            <div className="text-2xl font-bold tracking-tight text-foreground">
+            <div className="text-[26px] font-extrabold tracking-tight text-foreground leading-tight">
               {c.value}
             </div>
             <p className="text-xs text-muted-foreground mt-1">{c.subtext}</p>

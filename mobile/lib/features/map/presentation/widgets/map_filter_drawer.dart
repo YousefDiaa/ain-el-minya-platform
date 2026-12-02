@@ -43,7 +43,7 @@ class MapFilterDrawer extends StatelessWidget {
               leading: const Icon(Icons.layers_clear_rounded),
               title: const Text('جميع الفئات'),
               selected: selectedCategory == null,
-              selectedTileColor: AppTheme.civicGreen.withOpacity(0.1),
+              selectedTileColor: AppTheme.civicGreen.withValues(alpha: 0.1),
               onTap: () {
                 onSelectCategory(null);
                 Navigator.of(context).pop();
@@ -58,7 +58,7 @@ class MapFilterDrawer extends StatelessWidget {
                 leading: Icon(config.icon, color: config.color),
                 title: Text(config.labelAr),
                 selected: isSelected,
-                selectedTileColor: config.color.withOpacity(0.1),
+                selectedTileColor: config.color.withValues(alpha: 0.1),
                 trailing: isSelected ? Icon(Icons.check, color: config.color) : null,
                 onTap: () {
                   onSelectCategory(key);

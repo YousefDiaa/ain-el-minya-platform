@@ -145,7 +145,7 @@ export function ReportsTable({ initialReports }: ReportsTableProps) {
   return (
     <div className="space-y-4">
       {/* Search and Filters Bar */}
-      <div className="bg-card border border-border p-4 rounded-xl shadow-xs space-y-3">
+      <div className="ios-card p-4 space-y-3">
         <div className="flex flex-col md:flex-row gap-3 items-center justify-between">
           {/* Search Box */}
           <div className="relative w-full md:w-96">
@@ -277,7 +277,7 @@ export function ReportsTable({ initialReports }: ReportsTableProps) {
       )}
 
       {/* Reports Data Table */}
-      <div className="bg-card border border-border rounded-xl shadow-xs overflow-hidden">
+      <div className="ios-card overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-xs text-start border-collapse">
             <thead>
@@ -337,36 +337,28 @@ export function ReportsTable({ initialReports }: ReportsTableProps) {
                     );
                   }
 
-                  let statusBadge = (
-                    <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">
-                      {report.status}
+                  const STATUS_STYLES: Record<string, string> = {
+                    submitted: "bg-[#0A84FF]/10 text-[#0A84FF]",
+                    ai_analyzing: "bg-[#BF5AF2]/10 text-[#BF5AF2]",
+                    pending_review: "bg-[#FF9F0A]/10 text-[#FF9F0A]",
+                    routed: "bg-[#FF6482]/10 text-[#FF6482]",
+                    in_progress: "bg-[#64D2FF]/10 text-[#0b7a9e]",
+                    escalated: "bg-[#FF453A]/10 text-[#FF453A]",
+                    resolved: "bg-[#30D158]/10 text-[#1d8a3e]",
+                    rejected: "bg-[#8E8E93]/10 text-[#636366]",
+                    duplicate: "bg-[#5E5CE6]/10 text-[#5E5CE6]",
+                  };
+                  const statusKey = String(report.status || "submitted");
+                  const statusLabel = t(`status.${statusKey}` as Parameters<typeof t>[0]);
+                  const statusBadge = (
+                    <span
+                      className={`px-2.5 py-1 rounded-full text-[10px] font-bold whitespace-nowrap ${
+                        STATUS_STYLES[statusKey] ?? "bg-secondary text-foreground/70"
+                      }`}
+                    >
+                      {statusLabel === `status.${statusKey}` ? statusKey : statusLabel}
                     </span>
                   );
-                  if (report.status === "resolved") {
-                    statusBadge = (
-                      <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                        {t("status.resolved")}
-                      </span>
-                    );
-                  } else if (report.status === "in_progress") {
-                    statusBadge = (
-                      <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-cyan-50 text-cyan-700 border border-cyan-200">
-                        {t("status.in_progress")}
-                      </span>
-                    );
-                  } else if (report.status === "escalated") {
-                    statusBadge = (
-                      <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-red-100 text-red-800 border border-red-300">
-                        {t("status.escalated")}
-                      </span>
-                    );
-                  } else if (report.status === "submitted") {
-                    statusBadge = (
-                      <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">
-                        {t("status.submitted")}
-                      </span>
-                    );
-                  }
 
                   return (
                     <tr

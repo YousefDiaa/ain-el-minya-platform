@@ -1,6 +1,7 @@
 """Government authorities model."""
 import uuid
-from sqlalchemy import Column, DateTime, Integer, String, func, UUID
+from sqlalchemy import Column, DateTime, Integer, String, func
+from app.core.types import UUID
 from sqlalchemy.orm import relationship
 
 from app.core.database import Base

@@ -319,7 +319,7 @@ class _ReportFormScreenState extends ConsumerState<ReportFormScreen> {
           borderRadius: BorderRadius.circular(12),
           child: Container(
             decoration: BoxDecoration(
-              color: isSelected ? config.color.withOpacity(0.15) : Colors.white,
+              color: isSelected ? config.color.withValues(alpha: 0.15) : Colors.white,
               border: Border.all(
                 color: isSelected ? config.color : Colors.grey.shade300,
                 width: isSelected ? 2 : 1,

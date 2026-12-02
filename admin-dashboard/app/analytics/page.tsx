@@ -45,7 +45,7 @@ export default function AnalyticsPage() {
 
       {/* Top Highlights Banner */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-card border border-border p-4 rounded-xl shadow-xs flex items-center gap-4">
+        <div className="ios-card p-4 flex items-center gap-4">
           <div className="p-3 rounded-lg bg-emerald-50 text-emerald-600 border border-emerald-200">
             <Award className="w-5 h-5" />
           </div>
@@ -57,12 +57,12 @@ export default function AnalyticsPage() {
               {adminKpis.sla_compliance_rate}%
             </div>
             <p className="text-[11px] text-emerald-600">
-              {isArabic ? "+4.2% أعلى من المعدل المستهدف (85%)" : "+4.2% above target (85%)"}
+              {isArabic ? "من البلاغات التي تم حلها" : "Of resolved reports"}
             </p>
           </div>
         </div>
 
-        <div className="bg-card border border-border p-4 rounded-xl shadow-xs flex items-center gap-4">
+        <div className="ios-card p-4 flex items-center gap-4">
           <div className="p-3 rounded-lg bg-blue-50 text-blue-600 border border-blue-200">
             <Users className="w-5 h-5" />
           </div>
@@ -79,7 +79,7 @@ export default function AnalyticsPage() {
           </div>
         </div>
 
-        <div className="bg-card border border-border p-4 rounded-xl shadow-xs flex items-center gap-4">
+        <div className="ios-card p-4 flex items-center gap-4">
           <div className="p-3 rounded-lg bg-indigo-50 text-indigo-600 border border-indigo-200">
             <ThumbsUp className="w-5 h-5" />
           </div>
@@ -100,7 +100,7 @@ export default function AnalyticsPage() {
       {/* 2x2 Analytical Charts Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* 1. Category Bar Chart */}
-        <div className="bg-card border border-border p-5 rounded-2xl shadow-xs space-y-3">
+        <div className="ios-card p-5 space-y-3">
           <div>
             <h3 className="font-bold text-sm text-foreground">
               {t("analytics.category_comparison")}
@@ -115,7 +115,7 @@ export default function AnalyticsPage() {
         </div>
 
         {/* 2. Volume Trend Area Chart */}
-        <div className="bg-card border border-border p-5 rounded-2xl shadow-xs space-y-3">
+        <div className="ios-card p-5 space-y-3">
           <div>
             <h3 className="font-bold text-sm text-foreground">
               {t("analytics.volume_trend")}
@@ -130,7 +130,7 @@ export default function AnalyticsPage() {
         </div>
 
         {/* 3. SLA Compliance by Authority */}
-        <div className="bg-card border border-border p-5 rounded-2xl shadow-xs space-y-3">
+        <div className="ios-card p-5 space-y-3">
           <div>
             <h3 className="font-bold text-sm text-foreground">
               {t("analytics.sla_compliance")}
@@ -145,7 +145,7 @@ export default function AnalyticsPage() {
         </div>
 
         {/* 4. Status Distribution Donut Chart */}
-        <div className="bg-card border border-border p-5 rounded-2xl shadow-xs space-y-3">
+        <div className="ios-card p-5 space-y-3">
           <div>
             <h3 className="font-bold text-sm text-foreground">
               {t("analytics.status_distribution")}

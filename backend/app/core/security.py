@@ -102,11 +102,6 @@ async def get_current_user(
         headers={"WWW-Authenticate": "Bearer"},
     )
     if not token:
-        if getattr(settings, "DEBUG", True) or getattr(settings, "APP_ENV", "development") == "development":
-            result = await db.execute(select(User).where(User.role == "super_admin"))
-            admin_user = result.scalars().first()
-            if admin_user:
-                return admin_user
         raise credentials_exception
 
     payload = verify_token(token, token_type="access")

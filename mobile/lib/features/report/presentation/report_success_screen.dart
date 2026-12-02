@@ -30,7 +30,7 @@ class ReportSuccessScreen extends StatelessWidget {
                 width: 90,
                 height: 90,
                 decoration: BoxDecoration(
-                  color: AppTheme.civicGreen.withOpacity(0.12),
+                  color: AppTheme.civicGreen.withValues(alpha: 0.12),
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(

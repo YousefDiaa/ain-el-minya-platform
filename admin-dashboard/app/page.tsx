@@ -68,7 +68,7 @@ export default function OverviewPage() {
       {/* Charts & Interactive Map Preview Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* 30-Day Volume Trend */}
-        <div className="lg:col-span-2 bg-card border border-border p-5 rounded-2xl shadow-xs space-y-4">
+        <div className="lg:col-span-2 ios-card p-5 space-y-4">
           <div className="flex items-center justify-between">
             <div>
               <h3 className="font-bold text-sm text-foreground">
@@ -92,7 +92,7 @@ export default function OverviewPage() {
         </div>
 
         {/* Map Preview */}
-        <div className="bg-card border border-border p-5 rounded-2xl shadow-xs flex flex-col justify-between space-y-4">
+        <div className="ios-card p-5 flex flex-col justify-between space-y-4">
           <div className="flex items-center justify-between">
             <div>
               <h3 className="font-bold text-sm text-foreground flex items-center gap-2">

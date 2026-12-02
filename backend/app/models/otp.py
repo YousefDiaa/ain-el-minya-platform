@@ -1,6 +1,7 @@
 """OTP Token model."""
 import uuid
-from sqlalchemy import Boolean, Column, DateTime, String, func, UUID
+from sqlalchemy import Boolean, Column, DateTime, String, func
+from app.core.types import UUID
 
 from app.core.database import Base
 

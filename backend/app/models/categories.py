@@ -1,6 +1,7 @@
 """Report categories model."""
 import uuid
-from sqlalchemy import Boolean, Column, Integer, String, UUID
+from sqlalchemy import Boolean, Column, Integer, String
+from app.core.types import UUID
 
 from app.core.database import Base
 

@@ -1,14 +1,7 @@
 "use client";
 
 import React from "react";
-import {
-  Bell,
-  Globe,
-  User,
-  ShieldCheck,
-  Search,
-  Activity,
-} from "lucide-react";
+import { Bell, Globe, User } from "lucide-react";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 
 interface HeaderProps {
@@ -20,34 +13,36 @@ export function Header({ title, subtitle }: HeaderProps) {
   const { locale, toggleLocale, t, isArabic } = useLanguage();
 
   return (
-    <header className="h-16 bg-card border-b border-border sticky top-0 z-20 px-6 flex items-center justify-between shadow-xs">
+    <header className="h-[68px] ios-glass border-b border-black/[0.06] sticky top-0 z-20 px-6 flex items-center justify-between">
       {/* Title & Subtitle */}
       <div>
         {title ? (
           <div>
-            <h1 className="text-lg font-bold text-foreground leading-tight">
+            <h1 className="text-[22px] font-extrabold text-foreground tracking-tight leading-tight">
               {title}
             </h1>
             {subtitle && (
-              <p className="text-xs text-muted-foreground">{subtitle}</p>
+              <p className="text-xs text-muted-foreground mt-0.5">{subtitle}</p>
             )}
           </div>
         ) : (
-          <div className="flex items-center gap-2 text-xs text-emerald-700 bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-1 rounded-full border border-emerald-200 dark:border-emerald-800">
+          <div className="flex items-center gap-2 text-xs text-emerald-700 bg-emerald-500/10 px-3 py-1.5 rounded-full">
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span className="font-medium">
-              {isArabic ? "النظام يعمل بكفاءة - خادم المنيا الرئيسي" : "System Live - El Minya Primary Server"}
+            <span className="font-semibold">
+              {isArabic
+                ? "النظام يعمل بكفاءة - خادم المنيا الرئيسي"
+                : "System Live - El Minya Primary Server"}
             </span>
           </div>
         )}
       </div>
 
       {/* Right Controls */}
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2.5">
         {/* Language Switcher */}
         <button
           onClick={toggleLocale}
-          className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-border bg-background hover:bg-muted text-xs font-semibold text-foreground transition-colors shadow-xs"
+          className="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-secondary/80 hover:bg-secondary text-xs font-bold text-foreground transition-all active:scale-95"
           title={isArabic ? "التحويل للإنجليزية" : "Switch to Arabic"}
         >
           <Globe className="w-3.5 h-3.5 text-primary" />
@@ -55,19 +50,17 @@ export function Header({ title, subtitle }: HeaderProps) {
         </button>
 
         {/* Notifications */}
-        <div className="relative">
-          <button
-            className="p-2 rounded-lg border border-border bg-background hover:bg-muted text-muted-foreground hover:text-foreground transition-colors relative"
-            title={t("notifications")}
-          >
-            <Bell className="w-4 h-4" />
-            <span className="absolute -top-1 -end-1 w-2.5 h-2.5 bg-red-500 rounded-full ring-2 ring-card" />
-          </button>
-        </div>
+        <button
+          className="w-9 h-9 rounded-full bg-secondary/80 hover:bg-secondary text-foreground/70 hover:text-foreground transition-all active:scale-95 relative flex items-center justify-center"
+          title={t("notifications")}
+        >
+          <Bell className="w-4 h-4" />
+          <span className="absolute top-1.5 end-1.5 w-2 h-2 bg-red-500 rounded-full ring-2 ring-white" />
+        </button>
 
         {/* User Info */}
-        <div className="flex items-center gap-2 ps-3 border-s border-border">
-          <div className="w-8 h-8 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center text-primary font-bold text-xs">
+        <div className="flex items-center gap-2.5 ps-2.5">
+          <div className="w-9 h-9 rounded-full bg-gradient-to-br from-primary to-sky-400 flex items-center justify-center text-white shadow-[0_2px_8px_rgba(0,122,255,0.35)]">
             <User className="w-4 h-4" />
           </div>
           <div className="hidden md:flex flex-col text-start">

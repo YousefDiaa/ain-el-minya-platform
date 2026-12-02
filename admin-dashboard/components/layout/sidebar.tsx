@@ -4,14 +4,11 @@ import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  LayoutDashboard,
-  FileSpreadsheet,
+  LayoutGrid,
+  ClipboardList,
   MapPin,
   BarChart3,
-  Building2,
-  Users,
-  Settings,
-  ShieldAlert,
+  ShieldCheck,
 } from "lucide-react";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 
@@ -23,13 +20,13 @@ export function Sidebar() {
     {
       href: "/",
       label: t("nav.overview"),
-      icon: LayoutDashboard,
+      icon: LayoutGrid,
       active: pathname === "/",
     },
     {
       href: "/reports",
       label: t("nav.reports"),
-      icon: FileSpreadsheet,
+      icon: ClipboardList,
       active: pathname.startsWith("/reports"),
     },
     {
@@ -47,15 +44,20 @@ export function Sidebar() {
   ];
 
   return (
-    <aside className="w-64 bg-card border-e border-border h-screen sticky top-0 flex flex-col justify-between z-30 transition-all duration-300">
+    <aside className="w-64 ios-glass border-e border-black/[0.06] h-screen sticky top-0 flex flex-col justify-between z-30 transition-all duration-300">
       <div>
         {/* Brand Header */}
-        <div className="h-16 flex items-center gap-3 px-6 border-b border-border">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-700 to-sky-500 flex items-center justify-center text-white shadow-md shadow-blue-500/20">
-            <Building2 className="w-5 h-5" />
+        <div className="h-[72px] flex items-center gap-3 px-5 border-b border-black/[0.05]">
+          <div className="relative w-11 h-11 rounded-[0.85rem] overflow-hidden shadow-[0_2px_8px_rgba(7,34,59,0.25)]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/logo.svg"
+              alt="Ain El Minya"
+              className="w-full h-full object-cover"
+            />
           </div>
           <div className="flex flex-col">
-            <span className="font-bold text-base text-foreground tracking-tight">
+            <span className="font-extrabold text-[17px] text-foreground tracking-tight leading-tight">
               {t("appName")}
             </span>
             <span className="text-[11px] font-medium text-muted-foreground">
@@ -66,7 +68,7 @@ export function Sidebar() {
 
         {/* Navigation Menu */}
         <div className="p-4 space-y-1">
-          <div className="px-3 py-2 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+          <div className="px-3 py-2 text-[11px] font-semibold text-muted-foreground/80 uppercase tracking-widest">
             {isArabic ? "القائمة الرئيسية" : "Main Menu"}
           </div>
 
@@ -77,13 +79,18 @@ export function Sidebar() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                  className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[15px] transition-all duration-150 active:scale-[0.98] ${
                     item.active
-                      ? "bg-primary text-primary-foreground shadow-sm"
-                      : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                      ? "bg-primary text-white font-bold shadow-[0_4px_12px_rgba(0,122,255,0.35)]"
+                      : "text-foreground/70 font-medium hover:bg-black/[0.04] hover:text-foreground"
                   }`}
                 >
-                  <Icon className="w-4 h-4 shrink-0" />
+                  <Icon
+                    className={`w-[18px] h-[18px] shrink-0 ${
+                      item.active ? "" : "text-muted-foreground"
+                    }`}
+                    strokeWidth={item.active ? 2.4 : 2}
+                  />
                   <span>{item.label}</span>
                 </Link>
               );
@@ -93,19 +100,19 @@ export function Sidebar() {
       </div>
 
       {/* Footer Info */}
-      <div className="p-4 border-t border-border space-y-2">
-        <div className="rounded-lg bg-blue-50 dark:bg-blue-950/40 p-3 border border-blue-200 dark:border-blue-800 text-xs text-blue-900 dark:text-blue-200">
-          <div className="flex items-center gap-2 font-semibold mb-1">
-            <ShieldAlert className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+      <div className="p-4 space-y-2">
+        <div className="rounded-2xl bg-primary/[0.07] p-3.5 text-xs text-foreground/80">
+          <div className="flex items-center gap-2 font-bold mb-1 text-primary">
+            <ShieldCheck className="w-4 h-4" />
             <span>{isArabic ? "منظومة عين المنيا" : "Ain El Minya System"}</span>
           </div>
-          <p className="text-[11px] opacity-90 leading-relaxed">
+          <p className="text-[11px] leading-relaxed text-muted-foreground">
             {isArabic
               ? "متابعة بلاغات المواطنين والتحقق الذكي بالذكاء الاصطناعي."
               : "Citizen incident tracking with multimodal AI verification."}
           </p>
         </div>
-        <div className="text-[10px] text-center text-muted-foreground pt-1">
+        <div className="text-[10px] text-center text-muted-foreground/70 pt-1">
           v1.0.0 &copy; 2026 {t("governorate")}
         </div>
       </div>

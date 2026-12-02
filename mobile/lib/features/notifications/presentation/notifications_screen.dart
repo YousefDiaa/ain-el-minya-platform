@@ -74,7 +74,7 @@ class NotificationsScreen extends ConsumerWidget {
                   leading: CircleAvatar(
                     backgroundColor: notif.isRead
                         ? Colors.grey.shade200
-                        : AppTheme.civicGreen.withOpacity(0.15),
+                        : AppTheme.civicGreen.withValues(alpha: 0.15),
                     child: Icon(
                       Icons.notifications_rounded,
                       color: notif.isRead ? Colors.grey : AppTheme.civicGreen,

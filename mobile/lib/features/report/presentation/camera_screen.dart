@@ -313,8 +313,8 @@ class _CameraScreenState extends ConsumerState<CameraScreen> with WidgetsBinding
                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                           decoration: BoxDecoration(
                             color: isInsideBounds
-                                ? Colors.green.withOpacity(0.8)
-                                : Colors.red.withOpacity(0.8),
+                                ? Colors.green.withValues(alpha: 0.8)
+                                : Colors.red.withValues(alpha: 0.8),
                             borderRadius: BorderRadius.circular(20),
                           ),
                           child: Row(
@@ -365,7 +365,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen> with WidgetsBinding
                       Container(
                         margin: const EdgeInsets.only(top: 4),
                         padding: const EdgeInsets.all(6),
-                        color: Colors.redAccent.withOpacity(0.9),
+                        color: Colors.redAccent.withValues(alpha: 0.9),
                         child: Text(
                           _gpsError!,
                           style: const TextStyle(color: Colors.white, fontSize: 12),
@@ -406,7 +406,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen> with WidgetsBinding
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         border: Border.all(color: Colors.white, width: 4),
-                        color: Colors.white.withOpacity(0.2),
+                        color: Colors.white.withValues(alpha: 0.2),
                       ),
                       child: Center(
                         child: _isProcessing
@@ -437,7 +437,7 @@ class GridPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = Colors.white.withOpacity(0.2)
+      ..color = Colors.white.withValues(alpha: 0.2)
       ..strokeWidth = 1.0;
 
     canvas.drawLine(Offset(size.width / 3, 0), Offset(size.width / 3, size.height), paint);

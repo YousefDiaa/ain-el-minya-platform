@@ -53,17 +53,11 @@ class _PhoneLoginScreenState extends ConsumerState<PhoneLoginScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   // Logo / Header
-                  Container(
-                    width: 80,
-                    height: 80,
-                    decoration: BoxDecoration(
-                      color: AppTheme.civicGreen.withOpacity(0.12),
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.account_balance_rounded,
-                      size: 44,
-                      color: AppTheme.civicGreen,
+                  Center(
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(24),
+                      child: Image.asset('assets/icons/logo.png',
+                          width: 88, height: 88),
                     ),
                   ),
                   const SizedBox(height: 20),
@@ -71,18 +65,18 @@ class _PhoneLoginScreenState extends ConsumerState<PhoneLoginScreen> {
                     l10n.appName,
                     textAlign: TextAlign.center,
                     style: const TextStyle(
-                      fontSize: 28,
-                      fontWeight: FontWeight.bold,
-                      color: AppTheme.civicGreen,
+                      fontSize: 32,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.5,
                     ),
                   ),
                   const SizedBox(height: 8),
                   Text(
                     l10n.appTagline,
                     textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: Colors.grey[600],
+                    style: const TextStyle(
+                      fontSize: 15,
+                      color: Color(0xFF8E8E93),
                     ),
                   ),
                   const SizedBox(height: 40),
@@ -130,7 +124,7 @@ class _PhoneLoginScreenState extends ConsumerState<PhoneLoginScreen> {
                               padding: const EdgeInsets.all(10),
                               margin: const EdgeInsets.only(bottom: 16),
                               decoration: BoxDecoration(
-                                color: Colors.red.withOpacity(0.1),
+                                color: Colors.red.withValues(alpha: 0.1),
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: Text(

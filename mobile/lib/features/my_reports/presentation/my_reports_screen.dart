@@ -50,7 +50,7 @@ class _MyReportsScreenState extends ConsumerState<MyReportsScreen> {
                   child: FilterChip(
                     label: Text(label),
                     selected: isSelected,
-                    selectedColor: AppTheme.civicGreen.withOpacity(0.2),
+                    selectedColor: AppTheme.civicGreen.withValues(alpha: 0.2),
                     checkmarkColor: AppTheme.civicGreen,
                     onSelected: (selected) {
                       ref.read(myReportsProvider.notifier).filterByStatus(

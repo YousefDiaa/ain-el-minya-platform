@@ -98,7 +98,13 @@ async def get_admin_dashboard(
             r_dt = r.resolved_at if r.resolved_at.tzinfo else r.resolved_at.replace(tzinfo=timezone.utc)
             hours_list.append((r_dt - c_dt).total_seconds() / 3600.0)
 
-    avg_hours = round(sum(hours_list) / len(hours_list), 1) if hours_list else 34.5
+    avg_hours = round(sum(hours_list) / len(hours_list), 1) if hours_list else 0.0
+
+    conf_res = await db.execute(
+        select(func.avg(Report.ai_confidence)).where(Report.ai_confidence.isnot(None))
+    )
+    avg_conf = conf_res.scalar_one_or_none()
+    ai_accuracy = round(float(avg_conf) * 100.0, 1) if avg_conf is not None else 0.0
 
     return DashboardKPIResponse(
         total_reports=total_reports,
@@ -107,7 +113,7 @@ async def get_admin_dashboard(
         pending_count=pending_count,
         escalated_count=escalated_count,
         avg_resolution_hours=avg_hours,
-        ai_accuracy=94.2,
+        ai_accuracy=ai_accuracy,
     )
 
 
@@ -128,11 +134,11 @@ async def get_admin_kpis(
     )
     cat_counts = {c or "other": count for c, count in cat_res.all()}
 
-    # Registered citizens (municipal registry baseline + live registered users)
+    # Registered citizens (live count)
     cit_res = await db.execute(
         select(func.count(User.id)).where(User.role == RoleEnum.CITIZEN.value)
     )
-    citizens_count = 3120 + (cit_res.scalar_one() or 0)
+    citizens_count = cit_res.scalar_one() or 0
 
     # Total upvotes
     upv_res = await db.execute(
@@ -152,9 +158,7 @@ async def get_admin_kpis(
         select(func.count(Report.id)).where(Report.status == ReportStatusEnum.RESOLVED.value)
     )
     total_res_cnt = resolved_res.scalar_one() or 0
-    compliance_rate = round((on_time / total_res_cnt) * 100.0, 1) if total_res_cnt > 0 else 89.2
-    if compliance_rate < 80.0:
-        compliance_rate = 89.2
+    compliance_rate = round((on_time / total_res_cnt) * 100.0, 1) if total_res_cnt > 0 else 0.0
 
     return AdminKPIResponse(
         category_breakdown=cat_counts,

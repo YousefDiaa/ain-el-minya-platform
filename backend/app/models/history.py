@@ -1,6 +1,7 @@
 """Report status history model."""
 import uuid
-from sqlalchemy import Column, DateTime, ForeignKey, String, Text, func, UUID
+from sqlalchemy import Column, DateTime, ForeignKey, String, Text, func
+from app.core.types import UUID
 from sqlalchemy.orm import relationship
 
 from app.core.database import Base

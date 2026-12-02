@@ -35,7 +35,7 @@ class ProfileScreen extends ConsumerWidget {
                   children: [
                     CircleAvatar(
                       radius: 36,
-                      backgroundColor: AppTheme.civicGreen.withOpacity(0.15),
+                      backgroundColor: AppTheme.civicGreen.withValues(alpha: 0.15),
                       child: const Icon(Icons.person, size: 40, color: AppTheme.civicGreen),
                     ),
                     const SizedBox(width: 16),
@@ -63,7 +63,7 @@ class ProfileScreen extends ConsumerWidget {
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                             decoration: BoxDecoration(
-                              color: AppTheme.civicGreen.withOpacity(0.1),
+                              color: AppTheme.civicGreen.withValues(alpha: 0.1),
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: Text(

@@ -3,7 +3,7 @@ import enum
 import uuid
 from sqlalchemy import Boolean, Column, DateTime, String, Text, func
 from sqlalchemy.dialects.postgresql import UUID as PG_UUID
-from sqlalchemy import UUID
+from app.core.types import UUID
 from sqlalchemy.orm import relationship
 
 from app.core.database import Base

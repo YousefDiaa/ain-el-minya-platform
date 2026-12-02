@@ -112,7 +112,9 @@ async def verify_otp(
     token_record = result.scalar_one_or_none()
 
     if not token_record:
-        if settings.APP_ENV == "development" and code == "123456":
+        if (settings.APP_ENV == "development" and code == "123456") or (
+            settings.DEMO_OTP_CODE and secrets.compare_digest(code, settings.DEMO_OTP_CODE)
+        ):
             pass
         else:
             raise HTTPException(

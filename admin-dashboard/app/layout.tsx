@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { LanguageProvider } from "@/components/providers/LanguageProvider";
+import { AuthGate } from "@/components/auth/AuthGate";
 import { Sidebar } from "@/components/layout/sidebar";
 
 export const metadata: Metadata = {
@@ -18,6 +19,7 @@ export default function RootLayout({
     <html lang="ar" dir="rtl" suppressHydrationWarning>
       <body className="min-h-screen bg-background text-foreground antialiased selection:bg-primary/20 selection:text-primary">
         <LanguageProvider>
+          <AuthGate>
           <div className="flex min-h-screen">
             <Sidebar />
             <div className="flex-1 flex flex-col min-w-0">
@@ -26,6 +28,7 @@ export default function RootLayout({
               </main>
             </div>
           </div>
+          </AuthGate>
         </LanguageProvider>
       </body>
     </html>

@@ -52,6 +52,10 @@ class Settings(BaseSettings):
     MIN_LNG: float = 30.0
     MAX_LNG: float = 31.5
 
+    # Optional demo login: when set, this code is accepted for any OTP verification.
+    # Leave empty in real production. Never commit a value.
+    DEMO_OTP_CODE: str = ""
+
     # CORS & Hosts
     CORS_ORIGINS: Union[List[str], str] = [
         "http://localhost:3000",

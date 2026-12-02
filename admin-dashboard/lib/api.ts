@@ -56,7 +56,7 @@ export async function fetchWithFallback<T>(
     }
 
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 4000);
+    const timeout = setTimeout(() => controller.abort(), 70000);
 
     res = await fetch(`${API_BASE_URL}${endpoint}`, {
       ...init,
@@ -67,6 +67,11 @@ export async function fetchWithFallback<T>(
   } catch (networkError) {
     console.warn(`[API] Request to ${endpoint} failed (${networkError}). Using fallback data.`);
     return mockFallback;
+  }
+
+  if (res.status === 401 && typeof window !== "undefined" && localStorage.getItem("access_token")) {
+    localStorage.removeItem("access_token");
+    window.dispatchEvent(new Event("auth:unauthorized"));
   }
 
   // HTTP 4xx client errors represent explicit validation or business rule rejections by the backend,

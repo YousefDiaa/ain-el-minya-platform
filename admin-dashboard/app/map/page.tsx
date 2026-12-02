@@ -55,7 +55,7 @@ export default function MapPage() {
       />
 
       {/* Control Bar: Filters & Heatmap Toggle */}
-      <div className="bg-card border border-border p-4 rounded-xl shadow-xs flex flex-wrap items-center justify-between gap-4">
+      <div className="ios-card p-4 flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-3">
           {/* Heatmap Toggle Button */}
           <button

@@ -2,137 +2,147 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 /// El Minya Civic Design System Theme.
-/// Primary Color: El Minya Civic Green (#1B5E20)
-/// Accent Color: Nile Valley Amber (#FFA000)
+/// Primary Color: iOS system blue (#0A84FF)
+/// Accent Color: iOS orange (#FF9F0A)
 class AppTheme {
   AppTheme._();
 
   // Civic Color Palette
-  static const Color civicGreen = Color(0xFF1B5E20);
-  static const Color civicGreenLight = Color(0xFF2E7D32);
-  static const Color civicGreenDark = Color(0xFF003300);
-  static const Color amberAccent = Color(0xFFFFA000);
-  static const Color nileBlue = Color(0xFF0288D1);
+  static const Color civicGreen = Color(0xFF0A84FF);
+  static const Color civicGreenLight = Color(0xFF409CFF);
+  static const Color civicGreenDark = Color(0xFF0060DF);
+  static const Color amberAccent = Color(0xFFFF9F0A);
+  static const Color nileBlue = Color(0xFF32ADE6);
 
   // Status colors
-  static const Color statusSubmitted = Color(0xFF1E88E5); // Blue
-  static const Color statusInReview = Color(0xFFFFA000);  // Amber
-  static const Color statusRouted = Color(0xFFFB8C00);    // Orange
-  static const Color statusInProgress = Color(0xFFFBC02D);// Amber Yellow
-  static const Color statusEscalated = Color(0xFFE53935); // Red
-  static const Color statusResolved = Color(0xFF43A047);  // Green
-  static const Color statusRejected = Color(0xFF757575);  // Grey
+  static const Color statusSubmitted = Color(0xFF0A84FF); // Blue
+  static const Color statusInReview = Color(0xFFFF9F0A);  // Orange
+  static const Color statusRouted = Color(0xFFFF9500);    // Orange
+  static const Color statusInProgress = Color(0xFFFFCC00);// Amber Yellow
+  static const Color statusEscalated = Color(0xFFFF3B30); // Red
+  static const Color statusResolved = Color(0xFF34C759);  // Green
+  static const Color statusRejected = Color(0xFF8E8E93);  // Grey
   static const Color statusDuplicate = Color(0xFF546E7A); // Blue Grey
 
   // Category Colors
-  static const Color catGarbage = Color(0xFF2E7D32);
+  static const Color catGarbage = Color(0xFF0A84FF);
   static const Color catRoad = Color(0xFFD84315);
   static const Color catLighting = Color(0xFFF9A825);
   static const Color catWater = Color(0xFF0288D1);
   static const Color catOther = Color(0xFF6A1B9A);
 
-  // Light Theme
-  static ThemeData get lightTheme {
-    final colorScheme = ColorScheme.fromSeed(
+  static const Color groupedBg = Color(0xFFF2F2F7);
+  static const Color label = Color(0xFF1C1C1E);
+  static const Color separator = Color(0xFFE5E5EA);
+
+  static ThemeData _build(Brightness b) {
+    final dark = b == Brightness.dark;
+    final bg = dark ? const Color(0xFF000000) : groupedBg;
+    final card = dark ? const Color(0xFF1C1C1E) : Colors.white;
+    final fg = dark ? Colors.white : label;
+    final primary = dark ? civicGreenLight : civicGreen;
+    final scheme = ColorScheme.fromSeed(
       seedColor: civicGreen,
-      primary: civicGreen,
+      brightness: b,
+      primary: primary,
       secondary: amberAccent,
       tertiary: nileBlue,
-      brightness: Brightness.light,
-      surface: const Color(0xFFF9FBF9),
-      surfaceContainerHighest: const Color(0xFFE8F5E9),
+      surface: card,
     );
-
+    final base = dark ? ThemeData.dark().textTheme : ThemeData.light().textTheme;
     return ThemeData(
       useMaterial3: true,
-      colorScheme: colorScheme,
-      scaffoldBackgroundColor: const Color(0xFFFAFAFA),
-      textTheme: GoogleFonts.cairoTextTheme(ThemeData.light().textTheme),
-      appBarTheme: const AppBarTheme(
-        backgroundColor: civicGreen,
-        foregroundColor: Colors.white,
+      colorScheme: scheme,
+      scaffoldBackgroundColor: bg,
+      dividerColor: dark ? const Color(0xFF38383A) : separator,
+      textTheme: GoogleFonts.cairoTextTheme(base).apply(bodyColor: fg, displayColor: fg),
+      pageTransitionsTheme: const PageTransitionsTheme(builders: {
+        TargetPlatform.android: CupertinoPageTransitionsBuilder(),
+        TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+      }),
+      appBarTheme: AppBarTheme(
+        backgroundColor: bg,
+        foregroundColor: fg,
         elevation: 0,
+        scrolledUnderElevation: 0,
         centerTitle: true,
+        titleTextStyle: GoogleFonts.cairo(fontSize: 17, fontWeight: FontWeight.w700, color: fg),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: civicGreen,
+          backgroundColor: primary,
           foregroundColor: Colors.white,
-          minimumSize: const Size.fromHeight(48),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-          textStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+          elevation: 0,
+          minimumSize: const Size.fromHeight(52),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          textStyle: GoogleFonts.cairo(fontWeight: FontWeight.w700, fontSize: 17),
         ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          minimumSize: const Size.fromHeight(52),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(foregroundColor: primary),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: Colors.white,
+        fillColor: dark ? const Color(0xFF2C2C2E) : Colors.white,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFFE0E0E0)),
+          borderSide: BorderSide.none,
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFFE0E0E0)),
+          borderSide: BorderSide.none,
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: civicGreen, width: 2),
+          borderSide: BorderSide(color: primary, width: 1.5),
         ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       ),
       cardTheme: CardThemeData(
-        elevation: 2,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        color: Colors.white,
-      ),
-    );
-  }
-
-  // Dark Theme
-  static ThemeData get darkTheme {
-    final colorScheme = ColorScheme.fromSeed(
-      seedColor: civicGreen,
-      primary: civicGreenLight,
-      secondary: amberAccent,
-      brightness: Brightness.dark,
-      surface: const Color(0xFF1E1E1E),
-    );
-
-    return ThemeData(
-      useMaterial3: true,
-      colorScheme: colorScheme,
-      scaffoldBackgroundColor: const Color(0xFF121212),
-      textTheme: GoogleFonts.cairoTextTheme(ThemeData.dark().textTheme),
-      appBarTheme: const AppBarTheme(
-        backgroundColor: Color(0xFF1E1E1E),
-        foregroundColor: Colors.white,
         elevation: 0,
-        centerTitle: true,
+        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        color: card,
       ),
-      elevatedButtonTheme: ElevatedButtonThemeData(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: civicGreenLight,
-          foregroundColor: Colors.white,
-          minimumSize: const Size.fromHeight(48),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
+      listTileTheme: const ListTileThemeData(
+        contentPadding: EdgeInsets.symmetric(horizontal: 16),
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: dark ? const Color(0xFF1C1C1E) : Colors.white.withValues(alpha: 0.94),
+        indicatorColor: primary.withValues(alpha: 0.14),
+        elevation: 0,
+        height: 64,
+      ),
+      chipTheme: ChipThemeData(
+        shape: const StadiumBorder(),
+        side: BorderSide.none,
+        backgroundColor: dark ? const Color(0xFF2C2C2E) : const Color(0xFFE9E9EE),
+      ),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: primary,
+        foregroundColor: Colors.white,
+        elevation: 2,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: card,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
         ),
       ),
-      inputDecorationTheme: InputDecorationTheme(
-        filled: true,
-        fillColor: const Color(0xFF2A2A2A),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFF424242)),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: civicGreenLight, width: 2),
-        ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: card,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       ),
     );
   }
+
+  static ThemeData get lightTheme => _build(Brightness.light);
+  static ThemeData get darkTheme => _build(Brightness.dark);
 }
