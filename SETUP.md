@@ -123,6 +123,37 @@ docker compose down -v
 
 Persistent volumes: `pgdata`, `redisdata`, `miniodata`.
 
+### 3.5 Accessing the dashboard from another device on your LAN
+
+`localhost` only works on the PC running the stack. To open the dashboard from
+a phone, tablet, or another computer on the same Wi-Fi/LAN:
+
+1. Find the server PC's LAN IP address:
+   - Windows: `ipconfig` → IPv4 Address (for example `192.168.1.20`)
+   - Linux/macOS: `ip addr` or `ifconfig`
+2. Edit `admin-dashboard/.env.local`:
+
+   ```dotenv
+   NEXT_PUBLIC_API_URL=http://192.168.1.20:8000/api/v1
+   ```
+
+3. Add the dashboard origin to `CORS_ORIGINS` in `backend/.env`:
+
+   ```dotenv
+   CORS_ORIGINS=["http://localhost:3000","http://127.0.0.1:3000","http://192.168.1.20","http://192.168.1.20:3000"]
+   ```
+
+4. Rebuild the dashboard (Next.js public variables are baked in at build time):
+
+   ```bash
+   docker compose up -d --build dashboard
+   ```
+
+5. From the other device, open `http://192.168.1.20`.
+6. Allow inbound TCP ports `80`, `3000`, and `8000` in the server firewall.
+
+For native execution, restart `npm run dev` after changing `.env.local`.
+
 ---
 
 ## 4. Option B — Run natively (without Docker)
