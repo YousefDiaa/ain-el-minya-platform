@@ -236,6 +236,12 @@ abstract class AppLocalizations {
   /// **'الإشعارات'**
   String get navNotifications;
 
+  /// No description provided for @navAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسابي'**
+  String get navAccount;
+
   /// No description provided for @navProfile.
   ///
   /// In ar, this message translates to:

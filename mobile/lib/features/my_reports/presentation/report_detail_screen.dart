@@ -7,6 +7,7 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/router/route_paths.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/category_icon.dart';
+import '../../../core/widgets/ds.dart';
 import '../../../core/widgets/status_badge.dart';
 import '../providers/my_reports_provider.dart';
 import 'widgets/report_timeline.dart';
@@ -63,200 +64,225 @@ class ReportDetailScreen extends ConsumerWidget {
       ),
       body: detailAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (err, stack) => Center(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24.0),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.info_outline_rounded, size: 56, color: Colors.amber),
-                const SizedBox(height: 16),
-                Text(
-                  _getFriendlyErrorMessage(err),
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, height: 1.4),
-                ),
-                const SizedBox(height: 20),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    ElevatedButton.icon(
-                      onPressed: () => ref.refresh(reportDetailProvider(reportId)),
-                      icon: const Icon(Icons.refresh_rounded),
-                      label: Text(l10n.retry),
-                    ),
-                    const SizedBox(width: 12),
-                    OutlinedButton.icon(
-                      onPressed: () => context.go(RoutePaths.map),
-                      icon: const Icon(Icons.home_outlined),
-                      label: Text(l10n.backToHome),
-                    ),
-                  ],
-                ),
-              ],
-            ),
+        error: (err, stack) => DsEmptyState(
+          icon: Icons.cloud_off_rounded,
+          title: 'تعذر تحميل البلاغ',
+          body: _getFriendlyErrorMessage(err),
+          action: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              DsPrimaryButton(
+                label: l10n.retry,
+                icon: Icons.refresh_rounded,
+                expanded: false,
+                onPressed: () => ref.refresh(reportDetailProvider(reportId)),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              TextButton.icon(
+                onPressed: () => context.go(RoutePaths.map),
+                icon: const Icon(Icons.home_outlined, size: 18),
+                label: Text(l10n.backToHome),
+              ),
+            ],
           ),
         ),
         data: (detail) {
           final report = detail.report;
+          final theme = Theme.of(context);
+          final scheme = theme.colorScheme;
+          final category = CategoryIcon.getCategoryConfig(report.category);
+          final hasResolution = detail.resolvedAt != null || detail.resolutionNote != null;
 
           return SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.page,
+              AppSpacing.sm,
+              AppSpacing.page,
+              AppSpacing.section,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // 1. Report Header Card
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              report.reportNumber,
-                              style: const TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold,
-                                color: AppTheme.civicGreen,
-                              ),
-                            ),
-                            StatusBadge(status: report.status),
-                          ],
-                        ),
-                        const SizedBox(height: 12),
-                        Row(
-                          children: [
-                            CategoryIcon(category: report.category, size: 36),
-                            const SizedBox(width: 10),
-                            Text(
-                              CategoryIcon.getCategoryConfig(report.category).labelAr,
-                              style: const TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const Divider(height: 24),
-                        Text(
-                          report.description,
-                          style: const TextStyle(fontSize: 14, height: 1.5),
-                        ),
-                        const SizedBox(height: 12),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              'تاريخ التسجيل: ${Formatters.formatDateTime(report.createdAt)}',
-                              style: TextStyle(fontSize: 12, color: Colors.grey[600]),
-                            ),
-                            if (report.upvoteCount > 0)
-                              Text(
-                                '${report.upvoteCount} تأييد',
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold,
-                                  color: AppTheme.civicGreen,
-                                ),
-                              ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-
-                // 2. Incident Photo
-                if (report.fullPhotoUrl.isNotEmpty)
-                  Card(
-                    clipBehavior: Clip.antiAlias,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Image.network(
-                          report.fullPhotoUrl,
-                          height: 220,
-                          width: double.infinity,
-                          fit: BoxFit.cover,
-                          errorBuilder: (ctx, err, stack) => Container(
-                            height: 120,
-                            color: Colors.grey.shade200,
-                            child: const Center(
-                              child: Text('صورة البلاغ الموثقة', style: TextStyle(color: Colors.grey)),
-                            ),
-                          ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.all(8.0),
-                          child: Text(
-                            'الموقع: ${Formatters.formatCoordinates(report.lat, report.lng)}',
-                            style: TextStyle(fontSize: 11, color: Colors.grey[600]),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                const SizedBox(height: 16),
-
-                // 3. Resolution Section (if resolved)
-                if (detail.resolvedAt != null || detail.resolutionNote != null)
-                  Card(
-                    color: Colors.green.shade50,
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                // 1. Identity card.
+                DsCard(
+                  padding: const EdgeInsets.all(AppSpacing.lg),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
                         children: [
-                          const Row(
-                            children: [
-                              Icon(Icons.check_circle_rounded, color: Colors.green),
-                              SizedBox(width: 8),
-                              Text(
-                                'تم حل ومعالجة البلاغ',
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.green,
-                                ),
-                              ),
-                            ],
-                          ),
-                          if (detail.resolutionNote != null) ...[
-                            const SizedBox(height: 8),
-                            Text(
-                              detail.resolutionNote!,
-                              style: const TextStyle(fontSize: 13),
+                          Container(
+                            width: 44,
+                            height: 44,
+                            decoration: BoxDecoration(
+                              color: category.color.withValues(alpha: 0.12),
+                              shape: BoxShape.circle,
                             ),
-                          ],
-                          if (detail.fullResolutionPhotoUrl != null) ...[
-                            const SizedBox(height: 12),
-                            ClipRRect(
-                              borderRadius: BorderRadius.circular(8),
-                              child: Image.network(
-                                detail.fullResolutionPhotoUrl!,
-                                height: 160,
-                                width: double.infinity,
-                                fit: BoxFit.cover,
-                                errorBuilder: (ctx, err, stack) => const SizedBox(),
+                            child: Icon(category.icon, size: 22, color: category.color),
+                          ),
+                          const SizedBox(width: AppSpacing.md),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(category.labelAr, style: theme.textTheme.titleMedium),
+                                const SizedBox(height: 2),
+                                Text(
+                                  report.reportNumber,
+                                  textDirection: TextDirection.ltr,
+                                  style: TextStyle(
+                                    fontFamily: AppTheme.monoFamily,
+                                    fontSize: 12,
+                                    color: scheme.onSurfaceVariant,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          StatusBadge(status: report.status),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpacing.lg),
+                      Divider(height: 1, color: scheme.outlineVariant.withValues(alpha: 0.4)),
+                      const SizedBox(height: AppSpacing.lg),
+                      Text(
+                        report.description,
+                        style: theme.textTheme.bodyMedium?.copyWith(height: 1.6),
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      Row(
+                        children: [
+                          Icon(Icons.schedule_rounded, size: 15, color: scheme.onSurfaceVariant),
+                          const SizedBox(width: AppSpacing.xs),
+                          Expanded(
+                            child: Text(
+                              Formatters.formatDateTime(report.createdAt),
+                              style: theme.textTheme.labelMedium?.copyWith(
+                                color: scheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ),
+                          if (report.upvoteCount > 0) ...[
+                            Icon(Icons.thumb_up_alt_outlined, size: 15, color: scheme.primary),
+                            const SizedBox(width: AppSpacing.xs),
+                            Text(
+                              '${report.upvoteCount} تأييد',
+                              style: theme.textTheme.labelMedium?.copyWith(
+                                color: scheme.primary,
+                                fontWeight: FontWeight.w700,
                               ),
                             ),
                           ],
                         ],
                       ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+
+                // 2. Evidence photo.
+                if (report.fullPhotoUrl.isNotEmpty)
+                  DsCard(
+                    padding: EdgeInsets.zero,
+                    radius: 20,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(20),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Image.network(
+                            report.fullPhotoUrl,
+                            height: 220,
+                            width: double.infinity,
+                            fit: BoxFit.cover,
+                            errorBuilder: (ctx, err, stack) => Container(
+                              height: 140,
+                              color: scheme.surfaceContainerLow,
+                              child: Center(
+                                child: Icon(Icons.image_not_supported_outlined,
+                                    color: scheme.onSurfaceVariant),
+                              ),
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.all(AppSpacing.md),
+                            child: Row(
+                              children: [
+                                Icon(Icons.place_outlined, size: 15, color: scheme.onSurfaceVariant),
+                                const SizedBox(width: AppSpacing.xs),
+                                Text(
+                                  Formatters.formatCoordinates(report.lat, report.lng),
+                                  textDirection: TextDirection.ltr,
+                                  style: TextStyle(
+                                    fontFamily: AppTheme.monoFamily,
+                                    fontSize: 11.5,
+                                    color: scheme.onSurfaceVariant,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                const SizedBox(height: 20),
+                if (report.fullPhotoUrl.isNotEmpty) const SizedBox(height: AppSpacing.lg),
 
-                // 4. Audit History Timeline
-                const Text(
-                  'سجل المتابعة والتنفيذ',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 12),
+                // 3. Resolution.
+                if (hasResolution)
+                  DsCard(
+                    padding: const EdgeInsets.all(AppSpacing.lg),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Container(
+                              width: 32,
+                              height: 32,
+                              decoration: BoxDecoration(
+                                color: AppColors.successBg(theme.brightness),
+                                shape: BoxShape.circle,
+                              ),
+                              child: Icon(Icons.check_rounded,
+                                  size: 18, color: AppColors.successFg(theme.brightness)),
+                            ),
+                            const SizedBox(width: AppSpacing.sm),
+                            Expanded(
+                              child: Text(
+                                'تم حل ومعالجة البلاغ',
+                                style: theme.textTheme.titleSmall?.copyWith(
+                                  color: AppColors.successFg(theme.brightness),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        if (detail.resolutionNote != null) ...[
+                          const SizedBox(height: AppSpacing.md),
+                          Text(detail.resolutionNote!, style: theme.textTheme.bodyMedium),
+                        ],
+                        if (detail.fullResolutionPhotoUrl != null) ...[
+                          const SizedBox(height: AppSpacing.md),
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(12),
+                            child: Image.network(
+                              detail.fullResolutionPhotoUrl!,
+                              height: 170,
+                              width: double.infinity,
+                              fit: BoxFit.cover,
+                              errorBuilder: (ctx, err, stack) => const SizedBox(),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                if (hasResolution) const SizedBox(height: AppSpacing.xl),
+
+                // 4. Follow-up history.
+                Text('سجل المتابعة والتنفيذ', style: theme.textTheme.titleMedium),
+                const SizedBox(height: AppSpacing.md),
                 ReportTimeline(history: detail.history),
               ],
             ),

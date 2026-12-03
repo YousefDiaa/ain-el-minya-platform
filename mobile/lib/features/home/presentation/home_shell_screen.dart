@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/config/theme.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/router/route_paths.dart';
 import '../../../core/widgets/ds.dart';
@@ -62,7 +61,7 @@ class HomeShellScreen extends StatelessWidget {
               farRight: DsDockItem(
                 icon: Icons.person_outline_rounded,
                 activeIcon: Icons.person_rounded,
-                label: l10n.navProfile,
+                label: l10n.navAccount,
                 selected: selectedIndex == 4,
                 onTap: () => context.go(RoutePaths.profile),
               ),

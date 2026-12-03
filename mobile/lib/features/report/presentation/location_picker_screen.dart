@@ -7,8 +7,11 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/geo_bounds_validator.dart';
 import '../../../core/utils/validators.dart';
+import '../../../core/widgets/ds.dart';
 import 'controllers/report_submission_controller.dart';
 
+/// Pin correction screen: tap the map to move the report pin, with a live
+/// distance check against the photo's own GPS fix.
 class LocationPickerScreen extends ConsumerStatefulWidget {
   const LocationPickerScreen({super.key});
 
@@ -38,9 +41,9 @@ class _LocationPickerScreenState extends ConsumerState<LocationPickerScreen> {
   void _onTapMap(TapPosition tapPos, LatLng point) {
     if (!GeoBoundsValidator.isWithinElMinya(point.latitude, point.longitude)) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('الموقع المختار خارج النطاق الجغرافي لمحافظة المنيا'),
-          backgroundColor: Colors.red,
+        SnackBar(
+          content: const Text('الموقع المختار خارج النطاق الجغرافي لمحافظة المنيا'),
+          backgroundColor: Theme.of(context).colorScheme.error,
         ),
       );
       return;
@@ -69,6 +72,8 @@ class _LocationPickerScreenState extends ConsumerState<LocationPickerScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final isWithinTolerance = Validators.isCoordinateWithinTolerance(
       _photoLocation.latitude,
       _photoLocation.longitude,
@@ -89,7 +94,6 @@ class _LocationPickerScreenState extends ConsumerState<LocationPickerScreen> {
       ),
       body: Stack(
         children: [
-          // 1. FlutterMap OpenStreetMap
           FlutterMap(
             mapController: _mapController,
             options: MapOptions(
@@ -106,99 +110,125 @@ class _LocationPickerScreenState extends ConsumerState<LocationPickerScreen> {
               ),
               MarkerLayer(
                 markers: [
-                  // Photo original capture location anchor
                   Marker(
                     point: _photoLocation,
                     width: 40,
                     height: 40,
-                    child: const Icon(
-                      Icons.camera_alt_rounded,
-                      color: Colors.blueAccent,
-                      size: 28,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: scheme.surfaceContainerLowest,
+                        shape: BoxShape.circle,
+                        boxShadow: AppTheme.softShadow(theme.brightness),
+                      ),
+                      child: Icon(Icons.photo_camera_rounded, size: 20, color: scheme.primary),
                     ),
                   ),
-                  // Draggable/Selectable Pin
                   Marker(
                     point: _currentPin,
-                    width: 50,
-                    height: 50,
+                    width: 56,
+                    height: 56,
                     child: Icon(
-                      Icons.location_on,
-                      color: isWithinTolerance ? AppTheme.civicGreen : Colors.red,
-                      size: 48,
+                      Icons.location_on_rounded,
+                      color: isWithinTolerance ? scheme.primary : scheme.error,
+                      size: 52,
+                      shadows: const [
+                        Shadow(color: Color(0x40000000), blurRadius: 8, offset: Offset(0, 3)),
+                      ],
                     ),
                   ),
                 ],
               ),
             ],
           ),
-
-          // 2. Tolerance Warning Banner
           if (!isWithinTolerance)
-            Positioned(
-              top: 12,
-              left: 12,
-              right: 12,
-              child: Card(
-                color: Colors.amber.shade100,
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Row(
-                        children: [
-                          const Icon(Icons.warning_amber_rounded, color: Colors.orange, size: 24),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              l10n.pinWarningTolerance,
-                              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      TextButton.icon(
-                        onPressed: _resetToPhotoLocation,
-                        icon: const Icon(Icons.restore_rounded),
-                        label: Text(l10n.resetToPhotoLocation),
-                      ),
-                    ],
-                  ),
+            PositionedDirectional(
+              top: AppSpacing.md,
+              start: AppSpacing.page,
+              end: AppSpacing.page,
+              child: Container(
+                padding: const EdgeInsets.all(AppSpacing.md),
+                decoration: BoxDecoration(
+                  color: scheme.surfaceContainerLowest,
+                  borderRadius: const BorderRadius.all(AppRadius.md),
+                  border: Border.all(color: AppColors.amber.withValues(alpha: 0.4)),
+                  boxShadow: AppTheme.softShadow(theme.brightness),
                 ),
-              ),
-            ),
-
-          // 3. Bottom Confirmation Bar
-          Positioned(
-            bottom: 0,
-            left: 0,
-            right: 0,
-            child: Container(
-              padding: const EdgeInsets.all(16),
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black12,
-                    blurRadius: 10,
-                    offset: Offset(0, -3),
-                  ),
-                ],
-              ),
-              child: SafeArea(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
-                      Formatters.formatCoordinates(_currentPin.latitude, _currentPin.longitude),
-                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                    Row(
+                      children: [
+                        Icon(Icons.warning_amber_rounded, size: 20, color: AppColors.amber),
+                        const SizedBox(width: AppSpacing.sm),
+                        Expanded(
+                          child: Text(
+                            l10n.pinWarningTolerance,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: scheme.onSurface,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 12),
-                    ElevatedButton(
+                    const SizedBox(height: AppSpacing.sm),
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: TextButton.icon(
+                        onPressed: _resetToPhotoLocation,
+                        icon: const Icon(Icons.restore_rounded, size: 18),
+                        label: Text(l10n.resetToPhotoLocation),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.page,
+                AppSpacing.lg,
+                AppSpacing.page,
+                AppSpacing.lg,
+              ),
+              decoration: BoxDecoration(
+                color: scheme.surfaceContainerLowest,
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+                border: Border(
+                  top: BorderSide(color: scheme.outlineVariant.withValues(alpha: 0.4)),
+                ),
+                boxShadow: const [
+                  BoxShadow(color: Color(0x14001C1E), blurRadius: 24, offset: Offset(0, -4)),
+                ],
+              ),
+              child: SafeArea(
+                top: false,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.place_outlined, size: 16, color: scheme.onSurfaceVariant),
+                        const SizedBox(width: AppSpacing.xs),
+                        Text(
+                          Formatters.formatCoordinates(_currentPin.latitude, _currentPin.longitude),
+                          textDirection: TextDirection.ltr,
+                          style: TextStyle(
+                            fontFamily: AppTheme.monoFamily,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                            color: scheme.onSurface,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    DsPrimaryButton(
+                      label: l10n.confirm,
                       onPressed: isWithinTolerance ? _confirmLocation : null,
-                      child: Text(l10n.confirm),
                     ),
                   ],
                 ),

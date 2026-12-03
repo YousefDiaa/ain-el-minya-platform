@@ -8,6 +8,7 @@ import '../../../core/router/route_paths.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/category_icon.dart';
+import '../../../core/widgets/ds.dart';
 import '../../../core/utils/watermark_service.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../../map/providers/map_provider.dart';
@@ -81,7 +82,7 @@ class _ReportFormScreenState extends ConsumerState<ReportFormScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(submissionState.errorMessage!),
-          backgroundColor: Colors.red,
+          backgroundColor: Theme.of(context).colorScheme.error,
         ),
       );
     }
@@ -93,10 +94,10 @@ class _ReportFormScreenState extends ConsumerState<ReportFormScreen> {
       context: context,
       barrierDismissible: false,
       builder: (ctx) => AlertDialog(
-        title: Text(l10n.offlineQueueTitle, style: const TextStyle(fontWeight: FontWeight.bold)),
+        title: Text(l10n.offlineQueueTitle, style: const TextStyle(fontWeight: FontWeight.w700)),
         content: Text(l10n.offlineSavedMessage),
         actions: [
-          ElevatedButton(
+          FilledButton(
             onPressed: () {
               Navigator.of(ctx).pop();
               context.go(RoutePaths.myReports);
@@ -111,109 +112,127 @@ class _ReportFormScreenState extends ConsumerState<ReportFormScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final submissionState = ref.watch(reportSubmissionControllerProvider);
     final photo = widget.initialPhoto ?? submissionState.watermarkedPhoto;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.reportFormTitle),
-      ),
+      appBar: AppBar(title: Text(l10n.reportFormTitle)),
       body: photo == null
-          ? Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.camera_alt_outlined, size: 64, color: Colors.grey),
-                  const SizedBox(height: 16),
-                  Text(l10n.cameraHint),
-                  const SizedBox(height: 16),
-                  ElevatedButton(
-                    onPressed: () => context.push(RoutePaths.reportCamera),
-                    child: Text(l10n.cameraTitle),
-                  ),
-                ],
+          ? DsEmptyState(
+              icon: Icons.photo_camera_outlined,
+              title: l10n.cameraTitle,
+              body: l10n.cameraHint,
+              action: DsPrimaryButton(
+                label: l10n.cameraTitle,
+                icon: Icons.photo_camera_rounded,
+                expanded: false,
+                onPressed: () => context.push(RoutePaths.reportCamera),
               ),
             )
           : SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.page,
+                AppSpacing.sm,
+                AppSpacing.page,
+                AppSpacing.section,
+              ),
               child: Form(
                 key: _formKey,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    // 1. Watermarked Photo Preview
-                    Card(
-                      clipBehavior: Clip.antiAlias,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Stack(
-                            alignment: Alignment.bottomRight,
-                            children: [
-                              Image.memory(
-                                photo.imageBytes,
-                                height: 180,
-                                width: double.infinity,
-                                fit: BoxFit.cover,
-                              ),
-                              Container(
-                                margin: const EdgeInsets.all(8),
-                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                decoration: BoxDecoration(
-                                  color: Colors.black87,
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    const Icon(Icons.verified_outlined, color: Colors.greenAccent, size: 14),
-                                    const SizedBox(width: 4),
-                                    Text(
-                                      l10n.watermarkNotice,
-                                      style: const TextStyle(color: Colors.white, fontSize: 11),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.all(8.0),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    // 1. Verified photo preview.
+                    DsCard(
+                      padding: EdgeInsets.zero,
+                      radius: 20,
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(20),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Stack(
                               children: [
-                                Text(
-                                  Formatters.formatCoordinates(photo.latitude, photo.longitude),
-                                  style: TextStyle(color: Colors.grey[700], fontSize: 12),
+                                Image.memory(
+                                  photo.imageBytes,
+                                  height: 200,
+                                  width: double.infinity,
+                                  fit: BoxFit.cover,
                                 ),
-                                TextButton.icon(
-                                  onPressed: () => context.push(RoutePaths.reportCamera),
-                                  icon: const Icon(Icons.refresh, size: 16),
-                                  label: Text(l10n.retry),
+                                PositionedDirectional(
+                                  start: AppSpacing.sm,
+                                  bottom: AppSpacing.sm,
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: AppSpacing.sm,
+                                      vertical: AppSpacing.xs,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xCC111414),
+                                      borderRadius: BorderRadius.circular(999),
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        const Icon(Icons.verified_rounded,
+                                            color: Color(0xFF7FE3A2), size: 14),
+                                        const SizedBox(width: AppSpacing.xs),
+                                        Text(
+                                          l10n.watermarkNotice,
+                                          style: const TextStyle(color: Colors.white, fontSize: 11),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
                                 ),
                               ],
                             ),
-                          ),
-                        ],
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(
+                                AppSpacing.md,
+                                AppSpacing.sm,
+                                AppSpacing.sm,
+                                AppSpacing.sm,
+                              ),
+                              child: Row(
+                                children: [
+                                  Icon(Icons.place_outlined, size: 16, color: scheme.onSurfaceVariant),
+                                  const SizedBox(width: AppSpacing.xs),
+                                  Expanded(
+                                    child: Text(
+                                      Formatters.formatCoordinates(photo.latitude, photo.longitude),
+                                      textDirection: TextDirection.ltr,
+                                      style: TextStyle(
+                                        fontFamily: AppTheme.monoFamily,
+                                        fontSize: 12,
+                                        color: scheme.onSurfaceVariant,
+                                      ),
+                                    ),
+                                  ),
+                                  TextButton.icon(
+                                    onPressed: () => context.push(RoutePaths.reportCamera),
+                                    icon: const Icon(Icons.refresh_rounded, size: 16),
+                                    label: Text(l10n.retry),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: AppSpacing.xl),
 
-                    // 2. Category Selector
-                    Text(
-                      l10n.categorySelect,
-                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                    ),
-                    const SizedBox(height: 10),
+                    // 2. Category.
+                    _SectionTitle(l10n.categorySelect),
+                    const SizedBox(height: AppSpacing.sm),
                     _buildCategoryGrid(submissionState.category),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: AppSpacing.xl),
 
-                    // 3. Problem Description
-                    Text(
-                      l10n.descriptionLabel,
-                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                    ),
-                    const SizedBox(height: 8),
+                    // 3. Description.
+                    _SectionTitle(l10n.descriptionLabel),
+                    const SizedBox(height: AppSpacing.sm),
                     TextFormField(
                       controller: _descriptionController,
                       maxLines: 4,
@@ -221,72 +240,87 @@ class _ReportFormScreenState extends ConsumerState<ReportFormScreen> {
                       onChanged: (val) => setState(() {}),
                       decoration: InputDecoration(
                         hintText: l10n.descriptionHint,
-                        helperText: '${_descriptionController.text.trim().length} / ${AppConstants.minDescriptionLength}',
+                        alignLabelWithHint: true,
+                        helperText:
+                            '${_descriptionController.text.trim().length} / ${AppConstants.minDescriptionLength}',
                         helperStyle: TextStyle(
-                          color: _descriptionController.text.trim().length >= AppConstants.minDescriptionLength
-                              ? Colors.green
-                              : Colors.orange,
-                          fontWeight: FontWeight.bold,
+                          fontFamily: AppTheme.monoFamily,
+                          color: _descriptionController.text.trim().length >=
+                                  AppConstants.minDescriptionLength
+                              ? AppColors.success
+                              : scheme.onSurfaceVariant,
                         ),
                       ),
                       validator: (val) => Validators.validateDescription(val),
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: AppSpacing.lg),
 
-                    // 4. Address & District (Optional)
+                    // 4. Address and district (optional, reports only).
                     TextFormField(
                       controller: _addressController,
                       decoration: InputDecoration(
                         labelText: l10n.addressOptional,
-                        prefixIcon: const Icon(Icons.place_outlined),
+                        prefixIcon: const Icon(Icons.place_outlined, size: 20),
                       ),
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: AppSpacing.md),
                     TextFormField(
                       controller: _districtController,
                       decoration: InputDecoration(
                         labelText: l10n.districtOptional,
-                        prefixIcon: const Icon(Icons.location_city_outlined),
+                        prefixIcon: const Icon(Icons.location_city_outlined, size: 20),
                       ),
                     ),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: AppSpacing.xl),
 
-                    // 5. Map Pin Location Confirmation
-                    Card(
-                      child: ListTile(
-                        leading: const Icon(Icons.map_rounded, color: AppTheme.civicGreen),
-                        title: Text(l10n.locationConfirm),
-                        subtitle: Text(
-                          Formatters.formatCoordinates(
-                            submissionState.confirmedLat,
-                            submissionState.confirmedLng,
+                    // 5. Map pin confirmation.
+                    DsCard(
+                      onTap: () => context.push(RoutePaths.reportLocation),
+                      padding: const EdgeInsets.all(AppSpacing.md),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 40,
+                            height: 40,
+                            decoration: BoxDecoration(
+                              color: scheme.secondaryContainer.withValues(alpha: 0.6),
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(Icons.map_rounded, size: 20, color: scheme.primary),
                           ),
-                        ),
-                        trailing: const Icon(Icons.chevron_left_rounded),
-                        onTap: () => context.push(RoutePaths.reportLocation),
+                          const SizedBox(width: AppSpacing.md),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(l10n.locationConfirm, style: theme.textTheme.titleSmall),
+                                const SizedBox(height: 2),
+                                Text(
+                                  Formatters.formatCoordinates(
+                                    submissionState.confirmedLat,
+                                    submissionState.confirmedLng,
+                                  ),
+                                  textDirection: TextDirection.ltr,
+                                  style: TextStyle(
+                                    fontFamily: AppTheme.monoFamily,
+                                    fontSize: 12,
+                                    color: scheme.onSurfaceVariant,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Icon(Icons.chevron_left_rounded, color: scheme.onSurfaceVariant),
+                        ],
                       ),
                     ),
-                    const SizedBox(height: 24),
+                    const SizedBox(height: AppSpacing.xl),
 
-                    // Submit Button
-                    ElevatedButton(
+                    DsPrimaryButton(
+                      label: submissionState.isSubmitting ? l10n.submitting : l10n.submitReport,
+                      icon: submissionState.isSubmitting ? null : Icons.send_rounded,
                       onPressed: submissionState.isSubmitting ? null : _handleSubmit,
-                      child: submissionState.isSubmitting
-                          ? Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                const SizedBox(
-                                  height: 20,
-                                  width: 20,
-                                  child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
-                                ),
-                                const SizedBox(width: 12),
-                                Text(l10n.submitting),
-                              ],
-                            )
-                          : Text(l10n.submitReport),
                     ),
-                    const SizedBox(height: 32),
                   ],
                 ),
               ),
@@ -295,6 +329,8 @@ class _ReportFormScreenState extends ConsumerState<ReportFormScreen> {
   }
 
   Widget _buildCategoryGrid(String selectedKey) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final categories = AppConstants.allCategories;
 
     return GridView.builder(
@@ -303,41 +339,47 @@ class _ReportFormScreenState extends ConsumerState<ReportFormScreen> {
       itemCount: categories.length,
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 3,
-        childAspectRatio: 1.1,
-        crossAxisSpacing: 8,
-        mainAxisSpacing: 8,
+        childAspectRatio: 1.05,
+        crossAxisSpacing: AppSpacing.sm,
+        mainAxisSpacing: AppSpacing.sm,
       ),
       itemBuilder: (context, index) {
         final key = categories[index];
         final config = CategoryIcon.getCategoryConfig(key);
         final isSelected = selectedKey == key;
 
-        return InkWell(
+        return GestureDetector(
           onTap: () {
             ref.read(reportSubmissionControllerProvider.notifier).setCategory(key);
           },
-          borderRadius: BorderRadius.circular(12),
-          child: Container(
+          child: AnimatedContainer(
+            duration: AppMotion.stateChange,
             decoration: BoxDecoration(
-              color: isSelected ? config.color.withValues(alpha: 0.15) : Colors.white,
+              color: isSelected
+                  ? config.color.withValues(alpha: 0.10)
+                  : scheme.surfaceContainerLowest,
               border: Border.all(
-                color: isSelected ? config.color : Colors.grey.shade300,
-                width: isSelected ? 2 : 1,
+                color: isSelected ? config.color : scheme.outlineVariant.withValues(alpha: 0.5),
+                width: isSelected ? 1.5 : 1,
               ),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: const BorderRadius.all(AppRadius.md),
             ),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(config.icon, color: config.color, size: 28),
-                const SizedBox(height: 6),
-                Text(
-                  config.labelAr,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                    color: isSelected ? config.color : Colors.black87,
+                Icon(config.icon, color: config.color, size: 26),
+                const SizedBox(height: AppSpacing.xs),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+                  child: Text(
+                    config.labelAr,
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: isSelected ? config.color : scheme.onSurface,
+                      fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                    ),
                   ),
                 ),
               ],
@@ -346,5 +388,15 @@ class _ReportFormScreenState extends ConsumerState<ReportFormScreen> {
         );
       },
     );
+  }
+}
+
+class _SectionTitle extends StatelessWidget {
+  final String text;
+  const _SectionTitle(this.text);
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(text, style: Theme.of(context).textTheme.titleMedium);
   }
 }

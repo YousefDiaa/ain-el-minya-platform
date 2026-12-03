@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/config/app_constants.dart';
+import '../../../core/config/theme.dart';
 import '../../../core/router/route_paths.dart';
 import '../../../core/utils/geo_bounds_validator.dart';
 import '../../../core/utils/watermark_service.dart';
@@ -241,10 +242,10 @@ class _CameraScreenState extends ConsumerState<CameraScreen> with WidgetsBinding
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
+        title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
         content: Text(message),
         actions: [
-          TextButton(
+          FilledButton(
             onPressed: () => Navigator.of(ctx).pop(),
             child: const Text('حسناً'),
           ),
@@ -255,16 +256,26 @@ class _CameraScreenState extends ConsumerState<CameraScreen> with WidgetsBinding
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+
     if (_isInitializing || _controller == null || !_controller!.value.isInitialized) {
-      return const Scaffold(
-        backgroundColor: Colors.black,
+      return Scaffold(
+        backgroundColor: const Color(0xFF0B0F0F),
         body: Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              CircularProgressIndicator(color: Colors.white),
-              SizedBox(height: 16),
-              Text('جاري تشغيل كاميرا عين المنيا...', style: TextStyle(color: Colors.white)),
+              const SizedBox(
+                width: 26,
+                height: 26,
+                child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.5),
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              Text(
+                'جاري تشغيل كاميرا عين المنيا...',
+                style: theme.textTheme.bodyMedium?.copyWith(color: Colors.white70),
+              ),
             ],
           ),
         ),
@@ -279,21 +290,24 @@ class _CameraScreenState extends ConsumerState<CameraScreen> with WidgetsBinding
       body: Stack(
         fit: StackFit.expand,
         children: [
-          // 1. Camera Live Viewfinder
+          // 1. Live viewfinder.
           Center(child: CameraPreview(_controller!)),
-
-          // 2. Viewfinder 3x3 Grid Overlay
           CustomPaint(painter: GridPainter()),
 
-          // 3. Top Controls Overlay
+          // 2. Top chrome.
           SafeArea(
             child: Align(
               alignment: Alignment.topCenter,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.lg,
+                  AppSpacing.sm,
+                  AppSpacing.lg,
+                  AppSpacing.xl,
+                ),
                 decoration: const BoxDecoration(
                   gradient: LinearGradient(
-                    colors: [Colors.black87, Colors.transparent],
+                    colors: [Color(0xCC000000), Color(0x00000000)],
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                   ),
@@ -302,20 +316,23 @@ class _CameraScreenState extends ConsumerState<CameraScreen> with WidgetsBinding
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        IconButton(
-                          icon: const Icon(Icons.close, color: Colors.white, size: 28),
-                          onPressed: () => Navigator.of(context).pop(),
+                        _CamButton(
+                          icon: Icons.close_rounded,
+                          onTap: () => Navigator.of(context).pop(),
                         ),
-                        // GPS Status Pill
+                        const Spacer(),
+                        // GPS status pill.
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.md,
+                            vertical: 7,
+                          ),
                           decoration: BoxDecoration(
                             color: isInsideBounds
-                                ? Colors.green.withValues(alpha: 0.8)
-                                : Colors.red.withValues(alpha: 0.8),
-                            borderRadius: BorderRadius.circular(20),
+                                ? const Color(0xCC0F5E63)
+                                : const Color(0xCC8B1E1E),
+                            borderRadius: const BorderRadius.all(AppRadius.full),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
@@ -323,52 +340,54 @@ class _CameraScreenState extends ConsumerState<CameraScreen> with WidgetsBinding
                               Icon(
                                 isInsideBounds ? Icons.location_on : Icons.location_off,
                                 color: Colors.white,
-                                size: 16,
+                                size: 15,
                               ),
-                              const SizedBox(width: 4),
+                              const SizedBox(width: 5),
                               Text(
                                 _currentPosition != null
                                     ? '${_currentPosition!.latitude.toStringAsFixed(4)}, ${_currentPosition!.longitude.toStringAsFixed(4)}'
-                                    : 'جاري تحديد GPS...',
+                                    : 'جاري تحديد الموقع...',
+                                textDirection: TextDirection.ltr,
                                 style: const TextStyle(
+                                  fontFamily: AppTheme.monoFamily,
                                   color: Colors.white,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold,
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w500,
                                 ),
                               ),
                             ],
                           ),
                         ),
-                        Row(
-                          children: [
-                            IconButton(
-                              icon: Icon(
-                                _flashMode == FlashMode.off
-                                    ? Icons.flash_off
-                                    : _flashMode == FlashMode.auto
-                                        ? Icons.flash_auto
-                                        : Icons.flash_on,
-                                color: Colors.white,
-                              ),
-                              onPressed: _toggleFlash,
-                            ),
-                            if (_cameras.length > 1)
-                              IconButton(
-                                icon: const Icon(Icons.flip_camera_ios, color: Colors.white),
-                                onPressed: _switchCamera,
-                              ),
-                          ],
+                        const Spacer(),
+                        _CamButton(
+                          icon: _flashMode == FlashMode.off
+                              ? Icons.flash_off_rounded
+                              : _flashMode == FlashMode.auto
+                                  ? Icons.flash_auto_rounded
+                                  : Icons.flash_on_rounded,
+                          onTap: _toggleFlash,
                         ),
+                        if (_cameras.length > 1) ...[
+                          const SizedBox(width: AppSpacing.sm),
+                          _CamButton(icon: Icons.flip_camera_ios_rounded, onTap: _switchCamera),
+                        ],
                       ],
                     ),
                     if (_gpsError != null)
                       Container(
-                        margin: const EdgeInsets.only(top: 4),
-                        padding: const EdgeInsets.all(6),
-                        color: Colors.redAccent.withValues(alpha: 0.9),
+                        width: double.infinity,
+                        margin: const EdgeInsets.only(top: AppSpacing.sm),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.md,
+                          vertical: AppSpacing.sm,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xE6B3261E),
+                          borderRadius: const BorderRadius.all(AppRadius.base),
+                        ),
                         child: Text(
                           _gpsError!,
-                          style: const TextStyle(color: Colors.white, fontSize: 12),
+                          style: const TextStyle(color: Colors.white, fontSize: 12, height: 1.4),
                           textAlign: TextAlign.center,
                         ),
                       ),
@@ -378,14 +397,19 @@ class _CameraScreenState extends ConsumerState<CameraScreen> with WidgetsBinding
             ),
           ),
 
-          // 4. Bottom Shutter Bar
+          // 3. Bottom capture chrome.
           Align(
             alignment: Alignment.bottomCenter,
             child: Container(
-              padding: const EdgeInsets.only(bottom: 32, top: 16),
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.page,
+                AppSpacing.section,
+                AppSpacing.page,
+                AppSpacing.section,
+              ),
               decoration: const BoxDecoration(
                 gradient: LinearGradient(
-                  colors: [Colors.transparent, Colors.black87],
+                  colors: [Color(0x00000000), Color(0xD9000000)],
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                 ),
@@ -393,30 +417,46 @@ class _CameraScreenState extends ConsumerState<CameraScreen> with WidgetsBinding
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Text(
-                    'التقط صورة المخالفة مباشرة في الموقع (تصوير مباشر فقط)',
-                    style: TextStyle(color: Colors.white70, fontSize: 13),
+                  Text(
+                    'التقط صورة المخالفة مباشرة في الموقع',
+                    style: theme.textTheme.bodySmall?.copyWith(color: Colors.white70),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    'تصوير مباشر فقط — لا يمكن اختيار صورة من المعرض',
+                    style: theme.textTheme.labelSmall?.copyWith(color: const Color(0x99FFFFFF)),
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
                   GestureDetector(
                     onTap: _isProcessing ? null : _onShutterTapped,
                     child: Container(
-                      width: 80,
-                      height: 80,
+                      width: 78,
+                      height: 78,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        border: Border.all(color: Colors.white, width: 4),
-                        color: Colors.white.withValues(alpha: 0.2),
+                        border: Border.all(color: Colors.white, width: 3.5),
                       ),
                       child: Center(
                         child: _isProcessing
-                            ? const CircularProgressIndicator(color: Colors.greenAccent)
-                            : Container(
-                                width: 64,
-                                height: 64,
-                                decoration: const BoxDecoration(
-                                  shape: BoxShape.circle,
+                            ? const SizedBox(
+                                width: 26,
+                                height: 26,
+                                child: CircularProgressIndicator(
                                   color: Colors.white,
+                                  strokeWidth: 2.5,
+                                ),
+                              )
+                            : Container(
+                                width: 62,
+                                height: 62,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: scheme.primary,
+                                ),
+                                child: const Icon(
+                                  Icons.photo_camera_rounded,
+                                  color: Colors.white,
+                                  size: 26,
                                 ),
                               ),
                       ),
@@ -427,6 +467,30 @@ class _CameraScreenState extends ConsumerState<CameraScreen> with WidgetsBinding
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Translucent circular control used over the camera preview.
+class _CamButton extends StatelessWidget {
+  final IconData icon;
+  final VoidCallback onTap;
+
+  const _CamButton({required this.icon, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: 42,
+        height: 42,
+        decoration: const BoxDecoration(
+          color: Color(0x66000000),
+          shape: BoxShape.circle,
+        ),
+        child: Icon(icon, color: Colors.white, size: 21),
       ),
     );
   }

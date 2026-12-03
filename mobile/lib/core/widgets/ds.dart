@@ -316,59 +316,55 @@ class DsDock extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final dark = Theme.of(context).brightness == Brightness.dark;
-    final surface = dark
-        ? AppColors.dSurfaceContainer.withValues(alpha: 0.85)
-        : AppColors.lSurfaceLowest.withValues(alpha: 0.85);
+
+    // Reference design: a floating pill, inset from the screen edges, with a
+    // larger circular camera button that sits above it, ringed in the surface
+    // colour and never inside the bar itself.
+    final pillColor = dark
+        ? AppColors.dSurfaceContainer
+        : AppColors.lSurfaceLowest;
+    final ringColor = dark ? AppColors.dBackground : AppColors.lBackground;
 
     return SafeArea(
       top: false,
       minimum: const EdgeInsets.only(
         bottom: AppSpacing.lg,
-        left: AppSpacing.lg,
-        right: AppSpacing.lg,
+        left: AppSpacing.xl,
+        right: AppSpacing.xl,
       ),
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 358),
+          constraints: const BoxConstraints(maxWidth: 420),
           child: SizedBox(
-            height: 84,
+            height: 104,
             child: Stack(
               clipBehavior: Clip.none,
               alignment: Alignment.bottomCenter,
               children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(24),
-                  child: BackdropFilter(
-                    filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-                    child: Container(
-                      height: 64,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.md,
-                        vertical: AppSpacing.sm,
-                      ),
-                      decoration: BoxDecoration(
-                        color: surface,
-                        borderRadius: BorderRadius.circular(24),
-                        border: Border.all(
-                          color: scheme.outlineVariant.withValues(alpha: 0.5),
-                        ),
-                        boxShadow: AppTheme.dockShadow(Theme.of(context).brightness),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          _item(context, farLeft),
-                          _item(context, left),
-                          const SizedBox(width: 56),
-                          _item(context, right),
-                          _item(context, farRight),
-                        ],
-                      ),
-                    ),
+                Container(
+                  height: 68,
+                  decoration: BoxDecoration(
+                    color: pillColor,
+                    borderRadius: BorderRadius.circular(34),
+                    boxShadow: AppTheme.dockShadow(Theme.of(context).brightness),
+                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      _item(context, farLeft),
+                      _item(context, left),
+                      const SizedBox(width: 76),
+                      _item(context, right),
+                      _item(context, farRight),
+                    ],
                   ),
                 ),
-                Positioned(bottom: 28, child: _camera(context, scheme, surface)),
+                Positioned(
+                  bottom: 32,
+                  child: _camera(context, scheme, ringColor),
+                ),
               ],
             ),
           ),
@@ -382,20 +378,25 @@ class DsDock extends StatelessWidget {
     final color = item.selected ? scheme.primary : scheme.onSurfaceVariant;
     return InkWell(
       onTap: item.onTap,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(20),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.xs,
+          vertical: AppSpacing.xs,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(item.selected ? item.activeIcon : item.icon, size: 22, color: color),
-            const SizedBox(height: AppSpacing.xs),
+            Icon(item.selected ? item.activeIcon : item.icon, size: 23, color: color),
+            const SizedBox(height: 3),
             Text(
               item.label,
-              style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: color,
-                    fontWeight: item.selected ? FontWeight.w600 : FontWeight.w500,
-                  ),
+              style: TextStyle(
+                fontSize: 11.5,
+                height: 1.2,
+                color: color,
+                fontWeight: item.selected ? FontWeight.w700 : FontWeight.w500,
+              ),
             ),
           ],
         ),
@@ -410,21 +411,21 @@ class DsDock extends StatelessWidget {
       child: GestureDetector(
         onTap: onCamera,
         child: Container(
-          width: 56,
-          height: 56,
+          width: 68,
+          height: 68,
           decoration: BoxDecoration(
             color: scheme.primary,
             shape: BoxShape.circle,
-            border: Border.all(color: ringColor, width: 4),
+            border: Border.all(color: ringColor, width: 6),
             boxShadow: [
               BoxShadow(
-                color: scheme.primary.withValues(alpha: 0.32),
-                blurRadius: 20,
+                color: scheme.primary.withValues(alpha: 0.30),
+                blurRadius: 22,
                 offset: const Offset(0, 8),
               ),
             ],
           ),
-          child: Icon(Icons.photo_camera_rounded, size: 24, color: scheme.onPrimary),
+          child: Icon(Icons.photo_camera_rounded, size: 28, color: scheme.onPrimary),
         ),
       ),
     );

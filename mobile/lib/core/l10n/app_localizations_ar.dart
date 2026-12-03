@@ -78,6 +78,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get navNotifications => 'الإشعارات';
 
   @override
+  String get navAccount => 'حسابي';
+
+  @override
   String get navProfile => 'الملف الشخصي';
 
   @override

@@ -7,6 +7,8 @@ import '../../../../core/widgets/status_badge.dart';
 import '../../../report/data/models/report_model.dart';
 import '../../providers/map_provider.dart';
 
+/// Bottom sheet shown when a map pin is tapped: report identity, place, civic
+/// support count and the two actions (support / track).
 class ReportSummarySheet extends ConsumerWidget {
   final MapReportFeature feature;
   final VoidCallback? onViewDetails;
@@ -20,127 +22,181 @@ class ReportSummarySheet extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final categoryConfig = CategoryIcon.getCategoryConfig(feature.category);
+    final hasDistrict = feature.district != null && feature.district!.trim().isNotEmpty;
 
     return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerLowest,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Drag handle
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                margin: const EdgeInsets.only(bottom: 16),
-                decoration: BoxDecoration(
-                  color: Colors.grey.shade300,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
-
-            // Header
-            Row(
-              children: [
-                CategoryIcon(category: feature.category, size: 40),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        feature.reportNumber,
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: AppTheme.civicGreen,
-                        ),
-                      ),
-                      Text(
-                        categoryConfig.labelAr,
-                        style: TextStyle(fontSize: 13, color: Colors.grey[600]),
-                      ),
-                    ],
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.page,
+            AppSpacing.md,
+            AppSpacing.page,
+            AppSpacing.lg,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: Container(
+                  width: 44,
+                  height: 4,
+                  margin: const EdgeInsets.only(bottom: AppSpacing.lg),
+                  decoration: BoxDecoration(
+                    color: scheme.outlineVariant,
+                    borderRadius: BorderRadius.circular(2),
                   ),
                 ),
-                StatusBadge(status: feature.status),
-              ],
-            ),
-            const Divider(height: 24),
-
-            // Details
-            if (feature.district != null && feature.district!.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8.0),
-                child: Row(
+              ),
+              Row(
+                children: [
+                  Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      color: categoryConfig.color.withValues(alpha: 0.12),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(categoryConfig.icon, size: 24, color: categoryConfig.color),
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          categoryConfig.labelAr,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.titleMedium,
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          feature.reportNumber,
+                          textDirection: TextDirection.ltr,
+                          style: TextStyle(
+                            fontFamily: AppTheme.monoFamily,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  StatusBadge(status: feature.status),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              Container(
+                padding: const EdgeInsets.all(AppSpacing.md),
+                decoration: BoxDecoration(
+                  color: scheme.surfaceContainerLow,
+                  borderRadius: const BorderRadius.all(AppRadius.md),
+                ),
+                child: Column(
                   children: [
-                    const Icon(Icons.location_city_rounded, size: 16, color: Colors.grey),
-                    const SizedBox(width: 6),
-                    Text(
-                      'المركز / الحي: ${feature.district}',
-                      style: const TextStyle(fontSize: 13),
+                    if (hasDistrict) ...[
+                      _InfoRow(
+                        icon: Icons.location_city_rounded,
+                        text: 'المركز / الحي: ${feature.district}',
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                    ],
+                    _InfoRow(
+                      icon: Icons.thumb_up_alt_outlined,
+                      text: '${feature.upvoteCount} مواطن أيدوا هذا البلاغ',
+                      emphasis: true,
                     ),
                   ],
                 ),
               ),
-
-            Row(
-              children: [
-                const Icon(Icons.thumb_up_alt_outlined, size: 16, color: AppTheme.civicGreen),
-                const SizedBox(width: 6),
-                Text(
-                  '${feature.upvoteCount} مواطن أيدوا هذا البلاغ',
-                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
-                ),
-              ],
-            ),
-            const SizedBox(height: 20),
-
-            // Actions
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: () async {
-                      final success = await ref
-                          .read(mapStateProvider.notifier)
-                          .upvoteReport(feature.id);
-                      if (context.mounted) {
-                        Navigator.of(context).pop();
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              success ? 'تم تأييد البلاغ بنجاح' : 'سبق لك تأييد هذا البلاغ أو حدث خطأ',
-                            ),
-                          ),
-                        );
-                      }
-                    },
-                    icon: const Icon(Icons.thumb_up_alt_outlined),
-                    label: Text(l10n.upvote),
-                  ),
-                ),
-                if (onViewDetails != null) ...[
-                  const SizedBox(width: 12),
+              const SizedBox(height: AppSpacing.lg),
+              Row(
+                children: [
                   Expanded(
-                    child: ElevatedButton(
-                      onPressed: onViewDetails,
-                      child: Text(l10n.trackReport),
+                    child: OutlinedButton.icon(
+                      onPressed: () async {
+                        final success = await ref
+                            .read(mapStateProvider.notifier)
+                            .upvoteReport(feature.id);
+                        if (context.mounted) {
+                          Navigator.of(context).pop();
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                success
+                                    ? 'تم تأييد البلاغ بنجاح'
+                                    : 'سبق لك تأييد هذا البلاغ أو حدث خطأ',
+                              ),
+                            ),
+                          );
+                        }
+                      },
+                      icon: const Icon(Icons.thumb_up_alt_outlined, size: 18),
+                      label: Text(l10n.upvote),
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size.fromHeight(52),
+                        foregroundColor: scheme.primary,
+                        side: BorderSide(color: scheme.outlineVariant),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                      ),
                     ),
                   ),
+                  if (onViewDetails != null) ...[
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: FilledButton(
+                        onPressed: onViewDetails,
+                        child: Text(l10n.trackReport),
+                      ),
+                    ),
+                  ],
                 ],
-              ],
-            ),
-          ],
+              ),
+            ],
+          ),
         ),
       ),
+    );
+  }
+}
+
+class _InfoRow extends StatelessWidget {
+  final IconData icon;
+  final String text;
+  final bool emphasis;
+
+  const _InfoRow({required this.icon, required this.text, this.emphasis = false});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Row(
+      children: [
+        Icon(icon, size: 17, color: emphasis ? scheme.primary : scheme.onSurfaceVariant),
+        const SizedBox(width: AppSpacing.sm),
+        Expanded(
+          child: Text(
+            text,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: emphasis ? scheme.onSurface : scheme.onSurfaceVariant,
+              fontWeight: emphasis ? FontWeight.w600 : FontWeight.w400,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

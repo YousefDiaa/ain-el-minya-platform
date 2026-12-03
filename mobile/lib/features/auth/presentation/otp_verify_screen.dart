@@ -6,6 +6,7 @@ import '../../../core/config/theme.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/router/route_paths.dart';
 import '../../../core/utils/validators.dart';
+import '../../../core/widgets/ds.dart';
 import '../providers/auth_provider.dart';
 
 class OtpVerifyScreen extends ConsumerStatefulWidget {
@@ -78,103 +79,123 @@ class _OtpVerifyScreenState extends ConsumerState<OtpVerifyScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final authState = ref.watch(authStateProvider);
 
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.otpTitle),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => context.canPop() ? context.pop() : context.go(RoutePaths.login),
+        ),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.page,
+            AppSpacing.section,
+            AppSpacing.page,
+            AppSpacing.section,
+          ),
           child: Form(
             key: _formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(20),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Text(
-                          l10n.otpSubtitle,
-                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          widget.phone,
-                          style: const TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
-                            color: AppTheme.civicGreen,
-                          ),
-                          textDirection: TextDirection.ltr,
-                        ),
-                        const SizedBox(height: 24),
+                Center(
+                  child: Container(
+                    width: 72,
+                    height: 72,
+                    decoration: BoxDecoration(
+                      color: scheme.secondaryContainer.withValues(alpha: 0.7),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(Icons.sms_outlined, size: 32, color: scheme.primary),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xl),
+                Text(
+                  l10n.otpSubtitle,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.titleMedium,
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  widget.phone,
+                  textAlign: TextAlign.center,
+                  textDirection: TextDirection.ltr,
+                  style: TextStyle(
+                    fontFamily: AppTheme.monoFamily,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: scheme.primary,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.section),
 
-                        TextFormField(
-                          controller: _otpController,
-                          keyboardType: TextInputType.number,
-                          maxLength: 6,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            fontSize: 24,
-                            letterSpacing: 10,
-                            fontWeight: FontWeight.bold,
-                          ),
-                          decoration: InputDecoration(
-                            hintText: '------',
-                            counterText: '',
-                            prefixIcon: const Icon(Icons.lock_clock_outlined),
-                          ),
-                          validator: (val) => Validators.validateOtp(val),
+                DsCard(
+                  padding: const EdgeInsets.all(AppSpacing.lg),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      TextFormField(
+                        controller: _otpController,
+                        keyboardType: TextInputType.number,
+                        maxLength: 6,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontFamily: AppTheme.monoFamily,
+                          fontSize: 26,
+                          letterSpacing: 12,
+                          fontWeight: FontWeight.w600,
+                          color: scheme.onSurface,
                         ),
-                        const SizedBox(height: 20),
-
-                        if (authState.errorMessage != null)
-                          Container(
-                            padding: const EdgeInsets.all(10),
-                            margin: const EdgeInsets.only(bottom: 16),
-                            decoration: BoxDecoration(
-                              color: Colors.red.withValues(alpha: 0.1),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Text(
-                              authState.errorMessage!,
-                              style: const TextStyle(color: Colors.red, fontSize: 13),
-                              textAlign: TextAlign.center,
-                            ),
+                        decoration: InputDecoration(
+                          hintText: '------',
+                          hintStyle: TextStyle(
+                            fontFamily: AppTheme.monoFamily,
+                            fontSize: 26,
+                            letterSpacing: 12,
+                            color: scheme.outlineVariant,
                           ),
-
-                        ElevatedButton(
-                          onPressed: authState.isLoading ? null : _handleVerify,
-                          child: authState.isLoading
-                              ? const SizedBox(
-                                  height: 20,
-                                  width: 20,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    color: Colors.white,
-                                  ),
-                                )
-                              : Text(l10n.verify),
+                          counterText: '',
                         ),
-                        const SizedBox(height: 16),
-
-                        Center(
-                          child: TextButton(
-                            onPressed: _secondsRemaining == 0 ? _handleResend : null,
-                            child: Text(
-                              _secondsRemaining > 0
-                                  ? '${l10n.resendOtp} ($_secondsRemaining)'
-                                  : l10n.resendOtp,
-                            ),
+                        validator: (val) => Validators.validateOtp(val),
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      if (authState.errorMessage != null) ...[
+                        Container(
+                          padding: const EdgeInsets.all(AppSpacing.md),
+                          margin: const EdgeInsets.only(bottom: AppSpacing.md),
+                          decoration: BoxDecoration(
+                            color: scheme.errorContainer,
+                            borderRadius: const BorderRadius.all(AppRadius.base),
+                          ),
+                          child: Text(
+                            authState.errorMessage!,
+                            style: TextStyle(color: scheme.onErrorContainer, fontSize: 13),
+                            textAlign: TextAlign.center,
                           ),
                         ),
                       ],
-                    ),
+                      DsPrimaryButton(
+                        label: authState.isLoading ? l10n.loading : l10n.verify,
+                        onPressed: authState.isLoading ? null : _handleVerify,
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      Center(
+                        child: TextButton(
+                          onPressed: _secondsRemaining == 0 ? _handleResend : null,
+                          child: Text(
+                            _secondsRemaining > 0
+                                ? '${l10n.resendOtp} ($_secondsRemaining)'
+                                : l10n.resendOtp,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],

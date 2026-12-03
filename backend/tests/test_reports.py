@@ -49,7 +49,12 @@ async def test_submit_report_success(client: AsyncClient, citizen_user: User, ci
     assert body["category"] == "water"
     assert body["ai_verified"] is True
     assert body["status"] in ("submitted", "routed")
-    assert body["photo_url"].startswith("/uploads/reports/")
+    # Evidence photos are served from the database copy so they survive redeploys.
+    assert body["photo_url"] == f"/photos/reports/{body['id']}"
+    photo_resp = await client.get(body["photo_url"])
+    assert photo_resp.status_code == 200
+    assert photo_resp.headers["content-type"].startswith("image/")
+    assert len(photo_resp.content) > 0
     assert body["sla_deadline"] is not None
 
 

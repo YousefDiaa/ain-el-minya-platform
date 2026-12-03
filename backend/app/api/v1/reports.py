@@ -212,6 +212,10 @@ async def submit_report(
         report_id=report_id,
     )
 
+    # 7b. Keep the evidence photo in the database too, so it survives redeploys.
+    stored_photo_url = f"/photos/reports/{report_id}"
+    photo_mime = (photo.content_type or "image/jpeg").split(";")[0]
+
     # 8. Run AI classification
     ai_svc = get_ai_service()
     ai_result = await ai_svc.analyze_report(
@@ -258,8 +262,10 @@ async def submit_report(
         citizen_id=current_user.id,
         description=description,
         category=clean_cat,
-        photo_url=photo_url,
-        photo_thumbnail_url=photo_url,
+        photo_url=stored_photo_url,
+        photo_thumbnail_url=stored_photo_url,
+        photo_blob=photo_bytes,
+        photo_mime=photo_mime,
         photo_signature=photo_signature,
         photo_metadata=metadata_dict,
         lat=lat,

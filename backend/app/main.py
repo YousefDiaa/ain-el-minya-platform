@@ -5,7 +5,7 @@ from contextlib import asynccontextmanager
 
 logger = logging.getLogger(__name__)
 
-from fastapi import FastAPI, Request, status
+from fastapi import Depends, FastAPI, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
@@ -15,7 +15,9 @@ from slowapi.util import get_remote_address
 
 from app.api.v1.api import api_v1_router
 from app.core.config import settings
+from app.core.database import get_db
 from app.core.limiter import limiter
+from sqlalchemy.ext.asyncio import AsyncSession
 
 
 @asynccontextmanager
@@ -103,6 +105,43 @@ async def redoc_redirect():
 async def openapi_redirect():
     """Redirect root /openapi.json to versioned API OpenAPI schema."""
     return RedirectResponse(url=f"{settings.API_V1_STR}/openapi.json", status_code=status.HTTP_307_TEMPORARY_REDIRECT)
+
+
+@app.get("/photos/reports/{report_id}", include_in_schema=False)
+async def report_photo(report_id: str, db: AsyncSession = Depends(get_db)):
+    """Serve a report's evidence photo straight from the database.
+
+    Render's container disk is wiped on every deploy, so the file on disk is
+    only a cache; the durable copy lives in Postgres and this endpoint is the
+    URL the app and the dashboard point at.
+    """
+    from uuid import UUID as _UUID
+
+    from fastapi import HTTPException
+    from fastapi.responses import Response
+    from sqlalchemy import select as _select
+
+    from app.models.reports import Report
+
+    try:
+        rid = _UUID(report_id)
+    except ValueError:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Photo not found")
+
+    result = await db.execute(_select(Report.photo_blob, Report.photo_mime).where(Report.id == rid))
+    row = result.first()
+
+    if not row or not row[0]:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Photo not found")
+
+    return Response(
+        content=bytes(row[0]),
+        media_type=row[1] or "image/jpeg",
+        headers={
+            "Cache-Control": "public, max-age=604800",
+            "Access-Control-Allow-Origin": "*",
+        },
+    )
 
 
 # Mount uploads directory for static media

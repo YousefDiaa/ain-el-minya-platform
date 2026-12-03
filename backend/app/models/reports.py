@@ -10,6 +10,7 @@ from sqlalchemy import (
     Index,
     Integer,
     JSON,
+    LargeBinary,
     String,
     Text,
     func,
@@ -71,6 +72,10 @@ class Report(Base):
     photo_thumbnail_url = Column(Text, nullable=True)
     photo_signature = Column(Text, nullable=False)  # HMAC-SHA256 signature
     photo_metadata = Column(JSON, nullable=True)     # {captured_at, app_version, nonce, lat, lng, user_id}
+    # Photo bytes are kept in Postgres so report evidence survives container
+    # restarts and redeploys (Render's local disk is ephemeral).
+    photo_blob = Column(LargeBinary, nullable=True)
+    photo_mime = Column(String(64), nullable=True)
 
     # Location
     location = Column(CompatiblePoint, nullable=True)

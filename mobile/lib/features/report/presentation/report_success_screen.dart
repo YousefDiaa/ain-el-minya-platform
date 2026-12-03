@@ -4,9 +4,12 @@ import '../../../core/config/theme.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/router/route_paths.dart';
 import '../../../core/widgets/category_icon.dart';
+import '../../../core/widgets/ds.dart';
 import '../../../core/widgets/status_badge.dart';
 import '../data/models/report_model.dart';
 
+/// Confirmation screen after a report is accepted: success medallion, the
+/// issued report number in mono type and the two ways forward.
 class ReportSuccessScreen extends StatelessWidget {
   final ReportModel report;
 
@@ -15,108 +18,112 @@ class ReportSuccessScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final category = CategoryIcon.getCategoryConfig(report.category);
 
     return Scaffold(
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.page,
+            vertical: AppSpacing.lg,
+          ),
           child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const Spacer(),
-              // Success Icon
-              Container(
-                width: 90,
-                height: 90,
-                decoration: BoxDecoration(
-                  color: AppTheme.civicGreen.withValues(alpha: 0.12),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.check_circle_rounded,
-                  color: AppTheme.civicGreen,
-                  size: 64,
+              Center(
+                child: Container(
+                  width: 96,
+                  height: 96,
+                  decoration: BoxDecoration(
+                    color: scheme.secondaryContainer.withValues(alpha: 0.7),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(Icons.check_rounded, size: 46, color: scheme.primary),
                 ),
               ),
-              const SizedBox(height: 24),
-
+              const SizedBox(height: AppSpacing.xl),
               Text(
                 l10n.reportSuccessTitle,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
-                  color: AppTheme.civicGreen,
-                ),
+                style: theme.textTheme.headlineLarge,
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpacing.sm),
               Text(
                 l10n.reportSuccessSubtitle,
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 14, color: Colors.grey[600]),
+                style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
               ),
-              const SizedBox(height: 32),
-
-              // Report summary card
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: Column(
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            l10n.reportNumber,
-                            style: const TextStyle(fontWeight: FontWeight.bold),
+              const SizedBox(height: AppSpacing.section),
+              DsCard(
+                padding: const EdgeInsets.all(AppSpacing.lg),
+                child: Column(
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          l10n.reportNumber,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: scheme.onSurfaceVariant,
                           ),
-                          Text(
-                            report.reportNumber,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 16,
-                              color: AppTheme.civicGreen,
-                            ),
+                        ),
+                        Text(
+                          report.reportNumber,
+                          textDirection: TextDirection.ltr,
+                          style: TextStyle(
+                            fontFamily: AppTheme.monoFamily,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                            color: scheme.primary,
                           ),
-                        ],
-                      ),
-                      const Divider(height: 24),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Row(
-                            children: [
-                              CategoryIcon(category: report.category, size: 32),
-                              const SizedBox(width: 8),
-                              Text(
-                                CategoryIcon.getCategoryConfig(report.category).labelAr,
-                                style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    Divider(height: 1, color: scheme.outlineVariant.withValues(alpha: 0.4)),
+                    const SizedBox(height: AppSpacing.md),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Row(
+                          children: [
+                            Container(
+                              width: 32,
+                              height: 32,
+                              decoration: BoxDecoration(
+                                color: category.color.withValues(alpha: 0.12),
+                                shape: BoxShape.circle,
                               ),
-                            ],
-                          ),
-                          StatusBadge(status: report.status),
-                        ],
-                      ),
-                    ],
-                  ),
+                              child: Icon(category.icon, size: 17, color: category.color),
+                            ),
+                            const SizedBox(width: AppSpacing.sm),
+                            Text(category.labelAr, style: theme.textTheme.titleSmall),
+                          ],
+                        ),
+                        StatusBadge(status: report.status),
+                      ],
+                    ),
+                  ],
                 ),
               ),
               const Spacer(),
-
-              // Action buttons
-              ElevatedButton.icon(
-                onPressed: () {
-                  context.go(RoutePaths.reportDetail(report.id));
-                },
-                icon: const Icon(Icons.track_changes_rounded),
-                label: Text(l10n.trackReport),
+              DsPrimaryButton(
+                label: l10n.trackReport,
+                icon: Icons.track_changes_rounded,
+                onPressed: () => context.go(RoutePaths.reportDetail(report.id)),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpacing.md),
               OutlinedButton(
-                onPressed: () {
-                  context.go(RoutePaths.map);
-                },
+                onPressed: () => context.go(RoutePaths.map),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(52),
+                  foregroundColor: scheme.primary,
+                  side: BorderSide(color: scheme.outlineVariant),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                ),
                 child: Text(l10n.backToHome),
               ),
             ],

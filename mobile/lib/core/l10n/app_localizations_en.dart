@@ -78,6 +78,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navNotifications => 'Notifications';
 
   @override
+  String get navAccount => 'My account';
+
+  @override
   String get navProfile => 'Profile';
 
   @override
