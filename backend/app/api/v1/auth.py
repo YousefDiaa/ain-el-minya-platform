@@ -2,6 +2,7 @@
 from datetime import datetime, timedelta, timezone
 import logging
 import secrets
+import time
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from slowapi import Limiter
@@ -309,6 +310,41 @@ async def register(
     )
 
 
+# --- Admin login throttle -------------------------------------------------
+# slowapi's limiter keeps its counters in process memory and is disabled in
+# the test suite, so the dashboard sign-in gets its own explicit window. Five
+# failed attempts for the same email or the same caller in ten minutes is a
+# lockout until the window passes.
+_ADMIN_WINDOW_SECONDS = 600
+_ADMIN_MAX_FAILURES = 5
+_admin_failures: dict = {}
+
+
+def _admin_throttle_key(email: str, request: Request) -> str:
+    client = getattr(request, "client", None)
+    host = getattr(client, "host", "unknown") if client else "unknown"
+    return f"{email}|{host}"
+
+
+def _recent_failures(key: str) -> list:
+    now = time.monotonic()
+    hits = [t for t in _admin_failures.get(key, []) if now - t < _ADMIN_WINDOW_SECONDS]
+    if hits:
+        _admin_failures[key] = hits
+    else:
+        _admin_failures.pop(key, None)
+    return hits
+
+
+def _record_admin_failure(key: str) -> None:
+    _recent_failures(key)
+    _admin_failures.setdefault(key, []).append(time.monotonic())
+
+
+def _clear_admin_failures(key: str) -> None:
+    _admin_failures.pop(key, None)
+
+
 # Roles allowed into the admin dashboard with email + password.
 ADMIN_LOGIN_ROLES = {RoleEnum.SUPER_ADMIN.value, RoleEnum.MODERATOR.value}
 
@@ -330,6 +366,21 @@ async def admin_login(
 ):
     """Email + password sign-in for staff accounts."""
     email = str(payload.email).strip().lower()
+
+    throttle_key = _admin_throttle_key(email, request)
+    failures = _recent_failures(throttle_key)
+    if len(failures) >= _ADMIN_MAX_FAILURES:
+        retry_after = int(_ADMIN_WINDOW_SECONDS - (time.monotonic() - min(failures))) + 1
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            headers={"Retry-After": str(max(retry_after, 1))},
+            detail={
+                "code": "RATE_LIMIT_EXCEEDED",
+                "message_ar": "تم تجاوز عدد المحاولات، يرجى المحاولة بعد قليل",
+                "message_en": "Too many sign-in attempts, please try again later",
+            },
+        )
+
     result = await db.execute(select(User).where(func.lower(User.email) == email))
     user = result.scalar_one_or_none()
 
@@ -346,6 +397,7 @@ async def admin_login(
     )
 
     if not user or not user.password_hash or not password_ok:
+        _record_admin_failure(throttle_key)
         raise invalid
 
     if user.is_banned:
@@ -367,6 +419,8 @@ async def admin_login(
                 "message_en": "This account is not allowed into the admin dashboard",
             },
         )
+
+    _clear_admin_failures(throttle_key)
 
     return TokenResponse(
         access_token=create_access_token(subject=str(user.id), role=user.role),

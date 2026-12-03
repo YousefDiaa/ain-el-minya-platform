@@ -369,3 +369,48 @@ async def test_demo_otp_disabled_when_no_allowlist(client: AsyncClient, monkeypa
         json={"phone": "+201000000000", "code": "424242"},
     )
     assert response.status_code == 400
+
+
+@pytest.mark.asyncio
+async def test_demo_otp_accepts_local_phone_format(client: AsyncClient, monkeypatch):
+    """The allowlist matches however the number is typed (01000000001 or +20100000001)."""
+    from app.core.config import settings
+
+    monkeypatch.setattr(settings, "APP_ENV", "production")
+    monkeypatch.setattr(settings, "DEMO_OTP_CODE", "424242")
+    monkeypatch.setattr(settings, "DEMO_OTP_PHONES", "+201000000001")
+
+    for typed in ("01000000001", "+201000000001"):
+        resp = await client.post(
+            "/api/v1/auth/verify-otp", json={"phone": typed, "code": "424242"}
+        )
+        assert resp.status_code == 200, f"{typed} was refused"
+        assert resp.json()["access_token"]
+
+
+@pytest.mark.asyncio
+async def test_phone_variants_cover_local_and_e164():
+    """Account lookup must find the same row whatever form the number is typed in."""
+    from app.api.v1.auth import _normalize_phone, _phone_variants
+
+    assert _normalize_phone("01000000001") == "+201000000001"
+    assert _normalize_phone("+201000000001") == "+201000000001"
+    assert _normalize_phone("0020100000001") == "+201000000001"
+
+    variants = _phone_variants("01000000001")
+    assert "01000000001" in variants
+    assert "+201000000001" in variants
+
+
+@pytest.mark.asyncio
+async def test_admin_login_locks_out_after_repeated_failures(client: AsyncClient):
+    """Five wrong passwords lock the account out even with the limiter disabled."""
+    codes = []
+    for _ in range(7):
+        r = await client.post(
+            "/api/v1/auth/admin/login",
+            json={"email": "locked@example.com", "password": "wrong-password-1"},
+        )
+        codes.append(r.status_code)
+    assert codes[:5] == [401] * 5, codes
+    assert 429 in codes[5:], codes
