@@ -335,6 +335,36 @@ async def submit_report(
             body_en=f"Your report #{report_num} has been received and is being processed.",
         )
 
+    # 14b. Tell the operations staff who triage this kind of report. Staff get
+    # these in the dashboard's notification bell, so a new report never sits
+    # unseen waiting for someone to refresh the table.
+    staff_res = await db.execute(
+        select(User.id).where(
+            User.role.in_([
+                RoleEnum.FIELD_TECH.value,
+                RoleEnum.AUTHORITY_OFFICER.value,
+                RoleEnum.SUPERVISOR.value,
+                RoleEnum.MODERATOR.value,
+                RoleEnum.SUPER_ADMIN.value,
+            ])
+        )
+    )
+    category_label = clean_cat
+    if authority is not None and getattr(authority, "name_ar", None):
+        category_label = f"{clean_cat} — {authority.name_ar}"
+    place_label = (address or district or "محافظة المنيا").strip()
+    for staff_id in staff_res.scalars().all():
+        await create_notification(
+            db=db,
+            user_id=staff_id,
+            report_id=report.id,
+            notification_type=NotificationTypeEnum.ASSIGNMENT.value,
+            title_ar=f"بلاغ جديد ({report_num})",
+            title_en=f"New report {report_num}",
+            body_ar=f"{category_label} — {place_label}. بانتظار المراجعة والتوجيه.",
+            body_en=f"{clean_cat} — {place_label}. Awaiting triage.",
+        )
+
     await db.commit()
     await db.refresh(report)
 
