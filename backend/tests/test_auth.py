@@ -31,8 +31,10 @@ async def test_request_otp_success(client: AsyncClient, db_session: AsyncSession
 
 
 @pytest.mark.asyncio
-async def test_verify_otp_new_user_success(client: AsyncClient, db_session: AsyncSession):
-    """Test OTP verification creates a new verified citizen user and returns tokens."""
+async def test_verify_otp_new_phone_requires_registration(
+    client: AsyncClient, db_session: AsyncSession
+):
+    """A phone with no account gets a registration token, not a session."""
     phone = "+201099887766"
     # 1. Request OTP
     req_resp = await client.post("/api/v1/auth/request-otp", json={"phone": phone})
@@ -51,16 +53,120 @@ async def test_verify_otp_new_user_success(client: AsyncClient, db_session: Asyn
     )
     assert verify_resp.status_code == 200
     data = verify_resp.json()
-    assert "access_token" in data
-    assert "refresh_token" in data
-    assert data["token_type"] == "bearer"
+    assert data["requires_registration"] is True
+    assert data["access_token"] is None
+    assert data["registration_token"]
+
+    # 4. No account was created yet
+    result = await db_session.execute(select(User).where(User.phone == phone))
+    assert result.scalar_one_or_none() is None
+
+    # 5. Confirm OTP marked used
+    await db_session.refresh(token_record)
+    assert token_record.used is True
+
+
+@pytest.mark.asyncio
+async def test_register_creates_citizen_after_otp(client: AsyncClient, db_session: AsyncSession):
+    """Completing signup creates a verified citizen and returns tokens."""
+    phone = "+201099887755"
+    await client.post("/api/v1/auth/request-otp", json={"phone": phone})
+    result = await db_session.execute(
+        select(OtpToken).where(OtpToken.phone == phone).order_by(OtpToken.created_at.desc())
+    )
+    token_record = result.scalar_one()
+
+    verify_resp = await client.post(
+        "/api/v1/auth/verify-otp",
+        json={"phone": phone, "code": token_record.code},
+    )
+    registration_token = verify_resp.json()["registration_token"]
+
+    register_resp = await client.post(
+        "/api/v1/auth/register",
+        json={
+            "registration_token": registration_token,
+            "name_ar": "محمد أحمد",
+            "email": "mohamed.test@example.com",
+        },
+    )
+    assert register_resp.status_code == 201
+    data = register_resp.json()
+    assert data["access_token"]
     assert data["user"]["phone"] == phone
     assert data["user"]["role"] == "citizen"
     assert data["user"]["is_verified"] is True
 
-    # 4. Confirm OTP marked used
-    await db_session.refresh(token_record)
-    assert token_record.used is True
+    # Signing up twice is refused
+    again = await client.post(
+        "/api/v1/auth/register",
+        json={"registration_token": registration_token, "name_ar": "محمد أحمد"},
+    )
+    assert again.status_code == 409
+
+
+@pytest.mark.asyncio
+async def test_register_rejects_invalid_token(client: AsyncClient):
+    """A made-up registration token cannot create an account."""
+    response = await client.post(
+        "/api/v1/auth/register",
+        json={"registration_token": "not-a-real-token", "name_ar": "اسم"},
+    )
+    assert response.status_code == 400
+    assert response.json()["detail"]["code"] == "REGISTRATION_TOKEN_INVALID"
+
+
+@pytest.mark.asyncio
+async def test_admin_login_email_password(client: AsyncClient, db_session: AsyncSession):
+    """Staff sign in with email + password; wrong password and citizens are refused."""
+    from app.core.security import get_password_hash
+
+    admin = User(
+        phone="+201000000099",
+        email="admin.test@example.com",
+        name_ar="مسؤول النظام",
+        role="super_admin",
+        is_verified=True,
+        is_banned=False,
+        password_hash=get_password_hash("Correct-Horse-Battery-9"),
+    )
+    citizen = User(
+        phone="+201000000098",
+        email="citizen.test@example.com",
+        role="citizen",
+        is_verified=True,
+        is_banned=False,
+        password_hash=get_password_hash("Correct-Horse-Battery-9"),
+    )
+    db_session.add_all([admin, citizen])
+    await db_session.commit()
+
+    ok = await client.post(
+        "/api/v1/auth/admin/login",
+        json={"email": "admin.test@example.com", "password": "Correct-Horse-Battery-9"},
+    )
+    assert ok.status_code == 200
+    assert ok.json()["access_token"]
+
+    wrong = await client.post(
+        "/api/v1/auth/admin/login",
+        json={"email": "admin.test@example.com", "password": "wrong-password-1"},
+    )
+    assert wrong.status_code == 401
+    assert wrong.json()["detail"]["code"] == "INVALID_CREDENTIALS"
+
+    unknown = await client.post(
+        "/api/v1/auth/admin/login",
+        json={"email": "nobody@example.com", "password": "Correct-Horse-Battery-9"},
+    )
+    assert unknown.status_code == 401
+
+    not_staff = await client.post(
+        "/api/v1/auth/admin/login",
+        json={"email": "citizen.test@example.com", "password": "Correct-Horse-Battery-9"},
+    )
+    assert not_staff.status_code == 403
+    assert not_staff.json()["detail"]["code"] == "NOT_STAFF"
 
 
 @pytest.mark.asyncio
@@ -160,7 +266,16 @@ async def test_token_refresh_workflow(client: AsyncClient, db_session: AsyncSess
         "/api/v1/auth/verify-otp",
         json={"phone": phone, "code": token.code},
     )
-    refresh_token = auth_resp.json()["refresh_token"]
+    # A new phone completes signup before it holds a session.
+    register_resp = await client.post(
+        "/api/v1/auth/register",
+        json={
+            "registration_token": auth_resp.json()["registration_token"],
+            "name_ar": "مواطن تجريبي",
+        },
+    )
+    assert register_resp.status_code == 201
+    refresh_token = register_resp.json()["refresh_token"]
 
     # Refresh token endpoint
     refresh_resp = await client.post(

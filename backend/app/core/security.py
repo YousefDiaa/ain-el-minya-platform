@@ -33,6 +33,32 @@ def get_password_hash(password: str) -> str:
     return pwd_context.hash(password)
 
 
+REGISTRATION_TOKEN_MINUTES = 20
+
+
+def create_registration_token(phone: str) -> str:
+    """Short-lived token proving this phone passed OTP but has no account yet."""
+    expire = datetime.now(timezone.utc) + timedelta(minutes=REGISTRATION_TOKEN_MINUTES)
+    payload = {
+        "sub": phone,
+        "type": "registration",
+        "exp": expire,
+        "iat": datetime.now(timezone.utc),
+    }
+    return jwt.encode(payload, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
+
+
+def decode_registration_token(token: str) -> Optional[str]:
+    """Return the phone from a valid registration token, else None."""
+    try:
+        payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
+    except JWTError:
+        return None
+    if payload.get("type") != "registration":
+        return None
+    return payload.get("sub")
+
+
 def create_access_token(
     subject: Union[str, Any],
     expires_delta: Optional[timedelta] = None,

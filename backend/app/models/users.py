@@ -33,6 +33,8 @@ class User(Base):
     is_banned = Column(Boolean, default=False, nullable=False)
     ban_reason = Column(Text, nullable=True)
     avatar_url = Column(Text, nullable=True)
+    # Only set for accounts that sign in with email + password (admin/staff).
+    password_hash = Column(String(255), nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(
         DateTime(timezone=True),

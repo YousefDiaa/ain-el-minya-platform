@@ -6,7 +6,7 @@ import secrets
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from slowapi import Limiter
 from slowapi.util import get_remote_address
-from sqlalchemy import desc, select
+from sqlalchemy import desc, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
@@ -15,16 +15,23 @@ from app.core.limiter import limiter
 from app.core.security import (
     create_access_token,
     create_refresh_token,
+    create_registration_token,
+    decode_registration_token,
     get_current_user,
+    get_password_hash,
+    verify_password,
     verify_token,
 )
 from app.models.otp import OtpToken
 from app.models.users import RoleEnum, User
 from app.schemas.auth import (
+    AdminLoginRequest,
     LogoutResponse,
     OtpRequest,
     OtpResponse,
     OtpVerify,
+    OtpVerifyResponse,
+    RegisterRequest,
     TokenRefresh,
     TokenResponse,
 )
@@ -103,7 +110,7 @@ async def request_otp(
 
 @router.post(
     "/verify-otp",
-    response_model=TokenResponse,
+    response_model=OtpVerifyResponse,
     status_code=status.HTTP_200_OK,
     summary="Verify OTP and issue JWT access and refresh tokens",
 )
@@ -153,20 +160,30 @@ async def verify_otp(
     if token_record:
         token_record.used = True
 
-    # Find or create user
+    # Find the account. A phone with no account is not an error: the app
+    # collects the citizen's details and finishes signup through /auth/register.
     user_query = select(User).where(User.phone == phone)
     user_result = await db.execute(user_query)
     user = user_result.scalar_one_or_none()
 
     if not user:
-        user = User(
-            phone=phone,
-            role=RoleEnum.CITIZEN.value,
-            is_verified=True,
-            is_banned=False,
-        )
-        db.add(user)
-        await db.flush()
+        await db.commit()
+        if _demo_login_allowed(phone, code):
+            # Demo test identities keep working end to end without signup.
+            user = User(
+                phone=phone,
+                role=RoleEnum.CITIZEN.value,
+                is_verified=True,
+                is_banned=False,
+            )
+            db.add(user)
+            await db.commit()
+            await db.refresh(user)
+        else:
+            return OtpVerifyResponse(
+                requires_registration=True,
+                registration_token=create_registration_token(phone),
+            )
     else:
         user.is_verified = True
 
@@ -189,9 +206,148 @@ async def verify_otp(
     access_token = create_access_token(subject=str(user.id), role=user.role)
     refresh_token = create_refresh_token(subject=str(user.id))
 
-    return TokenResponse(
+    return OtpVerifyResponse(
+        requires_registration=False,
         access_token=access_token,
         refresh_token=refresh_token,
+        token_type="bearer",
+        user=UserResponse.model_validate(user),
+    )
+
+
+@router.post(
+    "/register",
+    response_model=TokenResponse,
+    status_code=status.HTTP_201_CREATED,
+    summary="Create a citizen account for a phone that just passed OTP",
+)
+@limiter.limit("10/minute")
+async def register(
+    payload: RegisterRequest,
+    request: Request,
+    db: AsyncSession = Depends(get_db),
+):
+    """Finish signup after OTP verification."""
+    phone = decode_registration_token(payload.registration_token)
+    if not phone:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail={
+                "code": "REGISTRATION_TOKEN_INVALID",
+                "message_ar": "انتهت صلاحية التسجيل، يرجى إعادة إرسال رمز التحقق",
+                "message_en": "Registration session expired, please request a new code",
+            },
+        )
+    phone = _normalize_phone(phone)
+
+    existing = await db.execute(select(User).where(User.phone == phone))
+    if existing.scalar_one_or_none():
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail={
+                "code": "ALREADY_REGISTERED",
+                "message_ar": "هذا الرقم مسجل بالفعل",
+                "message_en": "This phone number is already registered",
+            },
+        )
+
+    email = str(payload.email).strip().lower() if payload.email else None
+    if email:
+        duplicate = await db.execute(select(User).where(func.lower(User.email) == email))
+        if duplicate.scalar_one_or_none():
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail={
+                    "code": "EMAIL_IN_USE",
+                    "message_ar": "هذا البريد الإلكتروني مستخدم بالفعل",
+                    "message_en": "This email is already in use",
+                },
+            )
+
+    user = User(
+        phone=phone,
+        email=email,
+        name_ar=payload.name_ar.strip(),
+        role=RoleEnum.CITIZEN.value,
+        is_verified=True,
+        is_banned=False,
+    )
+    db.add(user)
+    await db.commit()
+    await db.refresh(user)
+
+    logger.info("New citizen account created for %s", phone)
+
+    return TokenResponse(
+        access_token=create_access_token(subject=str(user.id), role=user.role),
+        refresh_token=create_refresh_token(subject=str(user.id)),
+        token_type="bearer",
+        user=UserResponse.model_validate(user),
+    )
+
+
+# Roles allowed into the admin dashboard with email + password.
+ADMIN_LOGIN_ROLES = {RoleEnum.SUPER_ADMIN.value, RoleEnum.MODERATOR.value}
+
+# Used only to keep the failure path's timing close to the success path.
+_DUMMY_PASSWORD_HASH = get_password_hash("timing-equalizer-not-a-real-password")
+
+
+@router.post(
+    "/admin/login",
+    response_model=TokenResponse,
+    status_code=status.HTTP_200_OK,
+    summary="Admin dashboard sign-in with email and password",
+)
+@limiter.limit("5/minute")
+async def admin_login(
+    payload: AdminLoginRequest,
+    request: Request,
+    db: AsyncSession = Depends(get_db),
+):
+    """Email + password sign-in for staff accounts."""
+    email = str(payload.email).strip().lower()
+    result = await db.execute(select(User).where(func.lower(User.email) == email))
+    user = result.scalar_one_or_none()
+
+    stored_hash = user.password_hash if user and user.password_hash else _DUMMY_PASSWORD_HASH
+    password_ok = verify_password(payload.password, stored_hash)
+
+    invalid = HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail={
+            "code": "INVALID_CREDENTIALS",
+            "message_ar": "البريد الإلكتروني أو كلمة المرور غير صحيحة",
+            "message_en": "Incorrect email or password",
+        },
+    )
+
+    if not user or not user.password_hash or not password_ok:
+        raise invalid
+
+    if user.is_banned:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail={
+                "code": "USER_BANNED",
+                "message_ar": "تم حظر هذا الحساب من استخدام المنصة",
+                "message_en": "This account is banned from using the platform",
+            },
+        )
+
+    if user.role not in ADMIN_LOGIN_ROLES:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail={
+                "code": "NOT_STAFF",
+                "message_ar": "هذا الحساب لا يملك صلاحية الدخول إلى لوحة التحكم",
+                "message_en": "This account is not allowed into the admin dashboard",
+            },
+        )
+
+    return TokenResponse(
+        access_token=create_access_token(subject=str(user.id), role=user.role),
+        refresh_token=create_refresh_token(subject=str(user.id)),
         token_type="bearer",
         user=UserResponse.model_validate(user),
     )
