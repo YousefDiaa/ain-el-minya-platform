@@ -395,7 +395,7 @@ async def test_phone_variants_cover_local_and_e164():
 
     assert _normalize_phone("01000000001") == "+201000000001"
     assert _normalize_phone("+201000000001") == "+201000000001"
-    assert _normalize_phone("0020100000001") == "+201000000001"
+    assert _normalize_phone("00201000000001") == "+201000000001"
 
     variants = _phone_variants("01000000001")
     assert "01000000001" in variants
