@@ -39,6 +39,11 @@ android {
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig = signingConfigs.getByName("debug")
+            // The project ships no proguard rules, and the APK is almost entirely the
+            // Flutter engine plus app.so, so R8 buys little and risks stripping plugin
+            // classes. Release builds stay unminified.
+            isMinifyEnabled = false
+            isShrinkResources = false
         }
     }
 }
