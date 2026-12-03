@@ -215,3 +215,42 @@ async def test_user_me_profile_and_update(client: AsyncClient, citizen_headers: 
     assert update_resp.status_code == 200
     assert update_resp.json()["name_ar"] == "أحمد محمود"
     assert update_resp.json()["name_en"] == "Ahmed Mahmoud"
+
+
+@pytest.mark.asyncio
+async def test_demo_otp_only_for_allowlisted_phone(client: AsyncClient, monkeypatch):
+    """DEMO_OTP_CODE works for a listed test phone and never for a real one."""
+    from app.core.config import settings
+
+    monkeypatch.setattr(settings, "APP_ENV", "production")
+    monkeypatch.setattr(settings, "DEMO_OTP_CODE", "424242")
+    monkeypatch.setattr(settings, "DEMO_OTP_PHONES", "+201000000000, 01000000001")
+
+    listed = await client.post(
+        "/api/v1/auth/verify-otp",
+        json={"phone": "+201000000000", "code": "424242"},
+    )
+    assert listed.status_code == 200
+
+    unlisted = await client.post(
+        "/api/v1/auth/verify-otp",
+        json={"phone": "+201234567890", "code": "424242"},
+    )
+    assert unlisted.status_code == 400
+    assert unlisted.json()["detail"]["code"] == "INVALID_OTP"
+
+
+@pytest.mark.asyncio
+async def test_demo_otp_disabled_when_no_allowlist(client: AsyncClient, monkeypatch):
+    """With an empty allowlist the demo code is refused even if it is set."""
+    from app.core.config import settings
+
+    monkeypatch.setattr(settings, "APP_ENV", "production")
+    monkeypatch.setattr(settings, "DEMO_OTP_CODE", "424242")
+    monkeypatch.setattr(settings, "DEMO_OTP_PHONES", "")
+
+    response = await client.post(
+        "/api/v1/auth/verify-otp",
+        json={"phone": "+201000000000", "code": "424242"},
+    )
+    assert response.status_code == 400

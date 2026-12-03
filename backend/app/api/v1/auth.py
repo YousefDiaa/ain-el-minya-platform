@@ -35,6 +35,29 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
 
+def _normalize_phone(value: str) -> str:
+    """Reduce a phone number to a comparable E.164-ish form."""
+    cleaned = "".join(ch for ch in (value or "") if ch.isdigit() or ch == "+")
+    if cleaned.startswith("00"):
+        cleaned = "+" + cleaned[2:]
+    if cleaned and not cleaned.startswith("+"):
+        cleaned = "+" + cleaned
+    return cleaned
+
+
+def _demo_login_allowed(phone: str, code: str) -> bool:
+    """True only when the demo code matches AND the phone is an allowlisted
+    test identity. Demo login stays off when either setting is empty."""
+    demo_code = (settings.DEMO_OTP_CODE or "").strip()
+    allowlist = (settings.DEMO_OTP_PHONES or "").strip()
+    if not demo_code or not allowlist:
+        return False
+    if not secrets.compare_digest(code, demo_code):
+        return False
+    allowed = {_normalize_phone(entry) for entry in allowlist.split(",") if entry.strip()}
+    return _normalize_phone(phone) in allowed
+
+
 @router.post(
     "/request-otp",
     response_model=OtpResponse,
@@ -112,8 +135,8 @@ async def verify_otp(
     token_record = result.scalar_one_or_none()
 
     if not token_record:
-        if (settings.APP_ENV == "development" and code == "123456") or (
-            settings.DEMO_OTP_CODE and secrets.compare_digest(code, settings.DEMO_OTP_CODE)
+        if (settings.APP_ENV == "development" and code == "123456") or _demo_login_allowed(
+            phone, code
         ):
             pass
         else:

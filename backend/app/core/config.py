@@ -52,9 +52,12 @@ class Settings(BaseSettings):
     MIN_LNG: float = 30.0
     MAX_LNG: float = 31.5
 
-    # Optional demo login: when set, this code is accepted for any OTP verification.
-    # Leave empty in real production. Never commit a value.
+    # Optional demo login. When DEMO_OTP_CODE is set it is accepted ONLY for the
+    # phone numbers listed in DEMO_OTP_PHONES (comma separated, E.164), never for
+    # arbitrary numbers. Both default to empty, so demo login is off unless an
+    # operator opts in. Never commit real values.
     DEMO_OTP_CODE: str = ""
+    DEMO_OTP_PHONES: str = ""
 
     # CORS & Hosts
     CORS_ORIGINS: Union[List[str], str] = [
