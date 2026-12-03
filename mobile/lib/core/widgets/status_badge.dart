@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 
-/// Status badge displaying report state with civic color-coding and icons.
+import '../config/theme.dart';
+import 'ds.dart';
+
+/// Status pill for a report state, using the design system's semantic
+/// container/foreground pairs instead of ad-hoc colours.
 class StatusBadge extends StatelessWidget {
   final String status;
   final bool isArabic;
@@ -13,97 +17,53 @@ class StatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final config = _getStatusConfig(status.toLowerCase());
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: config.color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: config.color.withValues(alpha: 0.5), width: 1),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(config.icon, size: 14, color: config.color),
-          const SizedBox(width: 4),
-          Text(
-            isArabic ? config.labelAr : config.labelEn,
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: config.color,
-            ),
-          ),
-        ],
-      ),
+    final brightness = Theme.of(context).brightness;
+    final config = _getStatusConfig(status.toLowerCase(), brightness);
+    return DsStatusPill(
+      label: isArabic ? config.labelAr : config.labelEn,
+      background: config.background,
+      foreground: config.foreground,
     );
   }
 
-  static _StatusConfig _getStatusConfig(String status) {
+  /// Arabic label for a status, shared by filters and badges.
+  static String labelFor(String status) => _getStatusConfig(status.toLowerCase(), Brightness.light).labelAr;
+
+  static _StatusConfig _getStatusConfig(String status, Brightness b) {
     switch (status) {
       case 'submitted':
-        return const _StatusConfig(
-          labelAr: 'تم التقديم',
-          labelEn: 'Submitted',
-          color: Color(0xFF1E88E5), // Blue
-          icon: Icons.send_rounded,
-        );
+        return _StatusConfig('تم الإرسال', 'Submitted', AppColors.infoBg(b), AppColors.infoFg(b));
       case 'in_review':
       case 'pending_review':
-        return const _StatusConfig(
-          labelAr: 'قيد المراجعة',
-          labelEn: 'In Review',
-          color: Color(0xFFFFA000), // Amber
-          icon: Icons.rate_review_rounded,
-        );
+        return _StatusConfig('قيد المراجعة', 'In review', AppColors.amberBg(b), AppColors.amberFg(b));
       case 'routed':
-        return const _StatusConfig(
-          labelAr: 'تم التوجيه',
-          labelEn: 'Routed',
-          color: Color(0xFFFB8C00), // Orange
-          icon: Icons.alt_route_rounded,
-        );
+        return _StatusConfig('تم التوجيه', 'Routed', AppColors.amberBg(b), AppColors.amberFg(b));
       case 'in_progress':
-        return const _StatusConfig(
-          labelAr: 'قيد التنفيذ',
-          labelEn: 'In Progress',
-          color: Color(0xFFFBC02D), // Amber / Yellow
-          icon: Icons.engineering_rounded,
-        );
+        return _StatusConfig('قيد التنفيذ', 'In progress', AppColors.warningBg(b), AppColors.warningFg(b));
       case 'escalated':
-        return const _StatusConfig(
-          labelAr: 'تم التصعيد',
-          labelEn: 'Escalated',
-          color: Color(0xFFE53935), // Red
-          icon: Icons.warning_amber_rounded,
-        );
+        return _StatusConfig('تم التصعيد', 'Escalated', AppColors.warningBg(b), AppColors.warningFg(b));
       case 'resolved':
-        return const _StatusConfig(
-          labelAr: 'تم الحل',
-          labelEn: 'Resolved',
-          color: Color(0xFF43A047), // Green
-          icon: Icons.check_circle_rounded,
-        );
+        return _StatusConfig('تم الحل', 'Resolved', AppColors.successBg(b), AppColors.successFg(b));
       case 'rejected':
-        return const _StatusConfig(
-          labelAr: 'مرفوض',
-          labelEn: 'Rejected',
-          color: Color(0xFF757575), // Grey
-          icon: Icons.cancel_rounded,
+        return _StatusConfig(
+          'مرفوض',
+          'Rejected',
+          b == Brightness.dark ? AppColors.dSurfaceHigh : AppColors.lSurfaceHigh,
+          b == Brightness.dark ? AppColors.dOnSurfaceVariant : AppColors.lOnSurfaceVariant,
         );
       case 'duplicate':
-        return const _StatusConfig(
-          labelAr: 'مكرر',
-          labelEn: 'Duplicate',
-          color: Color(0xFF546E7A), // Blue Grey
-          icon: Icons.copy_all_rounded,
+        return _StatusConfig(
+          'مكرر',
+          'Duplicate',
+          b == Brightness.dark ? AppColors.dSecondaryContainer : AppColors.lSecondaryContainer,
+          b == Brightness.dark ? const Color(0xFFA0BABC) : const Color(0xFF4F6769),
         );
       default:
         return _StatusConfig(
-          labelAr: status,
-          labelEn: status,
-          color: Colors.grey,
-          icon: Icons.info_outline,
+          status,
+          status,
+          b == Brightness.dark ? AppColors.dSurfaceHigh : AppColors.lSurfaceHigh,
+          b == Brightness.dark ? AppColors.dOnSurfaceVariant : AppColors.lOnSurfaceVariant,
         );
     }
   }
@@ -112,13 +72,8 @@ class StatusBadge extends StatelessWidget {
 class _StatusConfig {
   final String labelAr;
   final String labelEn;
-  final Color color;
-  final IconData icon;
+  final Color background;
+  final Color foreground;
 
-  const _StatusConfig({
-    required this.labelAr,
-    required this.labelEn,
-    required this.color,
-    required this.icon,
-  });
+  const _StatusConfig(this.labelAr, this.labelEn, this.background, this.foreground);
 }

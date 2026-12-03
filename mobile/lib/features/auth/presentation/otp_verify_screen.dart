@@ -52,10 +52,18 @@ class _OtpVerifyScreenState extends ConsumerState<OtpVerifyScreen> {
     if (!_formKey.currentState!.validate()) return;
 
     final code = _otpController.text.trim();
-    final success = await ref.read(authStateProvider.notifier).verifyOtp(widget.phone, code);
+    final outcome =
+        await ref.read(authStateProvider.notifier).verifyOtp(widget.phone, code);
 
-    if (mounted && success) {
-      context.go(RoutePaths.map);
+    if (!mounted) return;
+    switch (outcome) {
+      case OtpVerifyOutcome.authenticated:
+        context.go(RoutePaths.map);
+      case OtpVerifyOutcome.requiresRegistration:
+        // Verified phone with no account: finish signup, then enter the app.
+        context.push(RoutePaths.signup, extra: widget.phone);
+      case OtpVerifyOutcome.failed:
+        break;
     }
   }
 

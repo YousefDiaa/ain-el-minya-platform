@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../features/auth/presentation/otp_verify_screen.dart';
 import '../../features/auth/presentation/phone_login_screen.dart';
+import '../../features/auth/presentation/signup_details_screen.dart';
 import '../../features/auth/providers/auth_provider.dart';
 import '../../features/home/presentation/home_shell_screen.dart';
 import '../../features/map/presentation/public_map_screen.dart';
@@ -46,7 +47,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       final isAuth = notifier.isAuthenticated;
       final currentLoc = state.matchedLocation;
 
-      final isAuthRoute = currentLoc == RoutePaths.login || currentLoc == RoutePaths.otp;
+      final isAuthRoute = currentLoc == RoutePaths.login ||
+          currentLoc == RoutePaths.otp ||
+          currentLoc == RoutePaths.signup;
 
       // Protected routes requiring authentication
       final isProtectedRoute = currentLoc.startsWith('/report') ||
@@ -68,6 +71,15 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: RoutePaths.login,
         builder: (context, state) => const PhoneLoginScreen(),
+      ),
+      GoRoute(
+        path: RoutePaths.signup,
+        builder: (context, state) {
+          final phone = (state.extra as String?) ??
+              state.uri.queryParameters['phone'] ??
+              '';
+          return SignupDetailsScreen(phone: phone);
+        },
       ),
       GoRoute(
         path: RoutePaths.otp,

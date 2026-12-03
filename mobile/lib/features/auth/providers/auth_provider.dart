@@ -3,17 +3,33 @@ import '../../../core/network/api_service.dart';
 import '../../../core/storage/secure_storage_service.dart';
 import '../models/user_model.dart';
 
+/// What an OTP check produced.
+enum OtpVerifyOutcome {
+  /// Tokens issued, the account already existed.
+  authenticated,
+
+  /// The phone is valid but has no account yet: collect details and sign up.
+  requiresRegistration,
+
+  /// Wrong or expired code, or a network failure.
+  failed,
+}
+
 class AuthState {
   final bool isLoading;
   final bool isAuthenticated;
   final UserModel? user;
   final String? errorMessage;
 
+  /// Set when a verified phone still needs an account.
+  final String? registrationToken;
+
   const AuthState({
     this.isLoading = false,
     this.isAuthenticated = false,
     this.user,
     this.errorMessage,
+    this.registrationToken,
   });
 
   AuthState copyWith({
@@ -21,12 +37,14 @@ class AuthState {
     bool? isAuthenticated,
     UserModel? user,
     String? errorMessage,
+    String? registrationToken,
   }) {
     return AuthState(
       isLoading: isLoading ?? this.isLoading,
       isAuthenticated: isAuthenticated ?? this.isAuthenticated,
       user: user ?? this.user,
       errorMessage: errorMessage,
+      registrationToken: registrationToken ?? this.registrationToken,
     );
   }
 }
@@ -75,12 +93,22 @@ class AuthNotifier extends StateNotifier<AuthState> {
     }
   }
 
-  Future<bool> verifyOtp(String phone, String code) async {
+  Future<OtpVerifyOutcome> verifyOtp(String phone, String code) async {
     state = state.copyWith(isLoading: true, errorMessage: null);
     try {
       final response = await _apiService.verifyOtp(phone, code);
       if (response.statusCode == 200 && response.data != null) {
         final data = response.data as Map<String, dynamic>;
+
+        // A verified phone with no account yet goes to the signup step.
+        if (data['requires_registration'] == true) {
+          state = state.copyWith(
+            isLoading: false,
+            registrationToken: data['registration_token'] as String?,
+          );
+          return OtpVerifyOutcome.requiresRegistration;
+        }
+
         final access = data['access_token'] as String;
         final refresh = (data['refresh_token'] as String?) ?? '';
         final userJson = data['user'] as Map<String, dynamic>? ?? {};
@@ -97,17 +125,66 @@ class AuthNotifier extends StateNotifier<AuthState> {
           isAuthenticated: true,
           user: userObj,
         );
-        return true;
+        return OtpVerifyOutcome.authenticated;
       }
       state = state.copyWith(
         isLoading: false,
         errorMessage: 'فشل التحقق من الرمز',
       );
-      return false;
+      return OtpVerifyOutcome.failed;
     } catch (e) {
       state = state.copyWith(
         isLoading: false,
         errorMessage: 'خطأ أثناء التحقق: $e',
+      );
+      return OtpVerifyOutcome.failed;
+    }
+  }
+
+  /// Completes signup for a phone that just passed OTP.
+  Future<bool> registerAccount({
+    required String nameAr,
+    String? email,
+  }) async {
+    final token = state.registrationToken;
+    if (token == null || token.isEmpty) {
+      state = state.copyWith(
+        errorMessage: 'انتهت صلاحية التسجيل، يرجى إعادة إرسال رمز التحقق',
+      );
+      return false;
+    }
+    state = state.copyWith(isLoading: true, errorMessage: null);
+    try {
+      final response = await _apiService.register(
+        registrationToken: token,
+        nameAr: nameAr,
+        email: email,
+      );
+      if ((response.statusCode == 201 || response.statusCode == 200) &&
+          response.data != null) {
+        final data = response.data as Map<String, dynamic>;
+        await _storageService.saveTokens(
+          accessToken: data['access_token'] as String,
+          refreshToken: (data['refresh_token'] as String?) ?? '',
+        );
+        final userJson = data['user'] as Map<String, dynamic>? ?? {};
+        await _storageService.saveUserProfile(userJson);
+        state = state.copyWith(
+          isLoading: false,
+          isAuthenticated: true,
+          user: UserModel.fromJson(userJson),
+        );
+        return true;
+      }
+      state = state.copyWith(
+        isLoading: false,
+        errorMessage: 'تعذر إنشاء الحساب',
+      );
+      return false;
+    } catch (e) {
+      state = state.copyWith(
+        isLoading: false,
+        errorMessage: 'تعذر إنشاء الحساب: $e',
       );
       return false;
     }

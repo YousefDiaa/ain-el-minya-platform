@@ -25,6 +25,21 @@ class ApiService {
     );
   }
 
+  Future<Response<dynamic>> register({
+    required String registrationToken,
+    required String nameAr,
+    String? email,
+  }) async {
+    return _dio.post(
+      ApiConfig.register,
+      data: {
+        'registration_token': registrationToken,
+        'name_ar': nameAr,
+        if (email != null && email.trim().isNotEmpty) 'email': email.trim(),
+      },
+    );
+  }
+
   Future<Response<dynamic>> logout() async {
     return _dio.delete(ApiConfig.logout);
   }

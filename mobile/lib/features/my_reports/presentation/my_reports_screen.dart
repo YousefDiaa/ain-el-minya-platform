@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../../core/config/theme.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/router/route_paths.dart';
+import '../../../core/widgets/ds.dart';
+import '../../../core/widgets/status_badge.dart';
 import '../providers/my_reports_provider.dart';
 import 'widgets/report_card.dart';
 
@@ -29,113 +32,104 @@ class _MyReportsScreenState extends ConsumerState<MyReportsScreen> {
     final state = ref.watch(myReportsProvider);
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.navMyReports),
-      ),
-      body: Column(
-        children: [
-          // Filter Chips
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: Row(
-              children: _filterStatuses.map((status) {
-                final isSelected = state.selectedStatus == status;
-                final label = status == null
-                    ? 'الكل'
-                    : _getStatusFilterLabel(status, l10n);
-
-                return Padding(
-                  padding: const EdgeInsets.only(left: 8),
-                  child: FilterChip(
-                    label: Text(label),
-                    selected: isSelected,
-                    selectedColor: AppTheme.civicGreen.withValues(alpha: 0.2),
-                    checkmarkColor: AppTheme.civicGreen,
-                    onSelected: (selected) {
-                      ref.read(myReportsProvider.notifier).filterByStatus(
-                            selected ? status : null,
-                          );
-                    },
-                  ),
-                );
-              }).toList(),
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            DsPageHeader(title: l10n.navMyReports),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.page,
+                0,
+                AppSpacing.page,
+                AppSpacing.lg,
+              ),
+              child: Row(
+                children: _filterStatuses.map((status) {
+                  final isSelected = state.selectedStatus == status;
+                  final label = status == null ? 'الكل' : StatusBadge.labelFor(status);
+                  return Padding(
+                    padding: const EdgeInsetsDirectional.only(end: AppSpacing.sm),
+                    child: DsFilterChip(
+                      label: label,
+                      selected: isSelected,
+                      onTap: () => ref
+                          .read(myReportsProvider.notifier)
+                          .filterByStatus(isSelected ? null : status),
+                    ),
+                  );
+                }).toList(),
+              ),
             ),
-          ),
-
-          // Content
-          Expanded(
-            child: state.isLoading
-                ? const Center(child: CircularProgressIndicator())
-                : state.errorMessage != null
-                    ? Center(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(Icons.cloud_off_rounded, size: 48, color: Colors.grey),
-                            const SizedBox(height: 12),
-                            Text(state.errorMessage!),
-                            const SizedBox(height: 12),
-                            ElevatedButton(
-                              onPressed: () => ref.read(myReportsProvider.notifier).fetchReports(),
-                              child: Text(l10n.retry),
-                            ),
-                          ],
-                        ),
-                      )
-                    : state.reports.isEmpty
-                        ? Center(
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(Icons.assignment_outlined, size: 64, color: Colors.grey),
-                                const SizedBox(height: 16),
-                                const Text(
-                                  'لا توجد بلاغات مسجلة حالياً',
-                                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                                ),
-                                const SizedBox(height: 16),
-                                ElevatedButton.icon(
-                                  onPressed: () => context.push(RoutePaths.reportCamera),
-                                  icon: const Icon(Icons.add_a_photo_rounded),
-                                  label: Text(l10n.navNewReport),
-                                ),
-                              ],
-                            ),
-                          )
-                        : RefreshIndicator(
-                            onRefresh: () => ref.read(myReportsProvider.notifier).fetchReports(status: state.selectedStatus),
-                            child: ListView.builder(
-                              itemCount: state.reports.length,
-                              itemBuilder: (context, index) {
-                                final report = state.reports[index];
-                                return ReportCard(
-                                  report: report,
-                                  onTap: () {
-                                    context.push(RoutePaths.reportDetail(report.id));
-                                  },
-                                );
-                              },
-                            ),
-                          ),
-          ),
-        ],
+            Expanded(child: _body(context, l10n, state)),
+          ],
+        ),
       ),
     );
   }
 
-  String _getStatusFilterLabel(String status, AppLocalizations l10n) {
-    switch (status) {
-      case 'submitted':
-        return l10n.statusSubmitted;
-      case 'in_progress':
-        return l10n.statusInProgress;
-      case 'resolved':
-        return l10n.statusResolved;
-      case 'rejected':
-        return l10n.statusRejected;
-      default:
-        return status;
+  Widget _body(BuildContext context, AppLocalizations l10n, MyReportsState state) {
+    if (state.isLoading) {
+      return const Center(child: CircularProgressIndicator());
     }
+    if (state.errorMessage != null) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.page),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.cloud_off_rounded, size: 40, color: Theme.of(context).colorScheme.onSurfaceVariant),
+              const SizedBox(height: AppSpacing.md),
+              Text(state.errorMessage!, textAlign: TextAlign.center),
+              const SizedBox(height: AppSpacing.md),
+              SizedBox(
+                width: 160,
+                child: DsPrimaryButton(
+                  label: l10n.retry,
+                  onPressed: () => ref.read(myReportsProvider.notifier).fetchReports(),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+    if (state.reports.isEmpty) {
+      return DsEmptyState(
+        icon: Icons.assignment_turned_in_rounded,
+        title: 'لا توجد بلاغات بعد',
+        body: 'عندما ترسل بلاغاً عن مشكلة في حيّك، ستظهر هنا لمتابعة خطوات حلها أولاً بأول.',
+        action: DsPrimaryButton(
+          label: 'تقديم بلاغ جديد',
+          icon: Icons.photo_camera_rounded,
+          expanded: false,
+          onPressed: () => context.push(RoutePaths.reportCamera),
+        ),
+      );
+    }
+    return RefreshIndicator(
+      onRefresh: () =>
+          ref.read(myReportsProvider.notifier).fetchReports(status: state.selectedStatus),
+      child: ListView.separated(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.page,
+          0,
+          AppSpacing.page,
+          AppSpacing.dockClearance,
+        ),
+        itemCount: state.reports.length,
+        separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.md),
+        itemBuilder: (context, index) {
+          final report = state.reports[index];
+          return ReportCard(
+            report: report,
+            onTap: () => context.push(RoutePaths.reportDetail(report.id)),
+          );
+        },
+      ),
+    );
   }
 }

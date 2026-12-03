@@ -4,6 +4,7 @@ class RoutePaths {
 
   static const String login = '/login';
   static const String otp = '/otp';
+  static const String signup = '/signup';
 
   // Main shell tabs
   static const String map = '/map';
