@@ -8,9 +8,9 @@ const API =
 export function AuthGate({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = useState(false);
   const [authed, setAuthed] = useState(false);
-  const [phone, setPhone] = useState("");
-  const [code, setCode] = useState("");
-  const [step, setStep] = useState<"phone" | "code">("phone");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -22,42 +22,32 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener("auth:unauthorized", onUnauth);
   }, []);
 
-  async function post(path: string, body: object) {
-    const res = await fetch(`${API}${path}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      throw new Error(
-        data?.detail?.message_ar ||
-          (typeof data?.detail === "string" ? data.detail : "") ||
-          "تعذر تنفيذ الطلب"
-      );
-    }
-    return data;
-  }
-
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
     setError("");
     try {
-      if (step === "phone") {
-        await post("/auth/request-otp", { phone: phone.trim() });
-        setStep("code");
-      } else {
-        const data = await post("/auth/verify-otp", {
-          phone: phone.trim(),
-          code: code.trim(),
-        });
-        localStorage.setItem("access_token", data.access_token);
-        if (data.refresh_token)
-          localStorage.setItem("refresh_token", data.refresh_token);
-        setAuthed(true);
-        window.location.reload();
+      const res = await fetch(`${API}/auth/admin/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: email.trim().toLowerCase(),
+          password,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(
+          data?.detail?.message_ar ||
+            (typeof data?.detail === "string" ? data.detail : "") ||
+            "تعذر تسجيل الدخول"
+        );
       }
+      localStorage.setItem("access_token", data.access_token);
+      if (data.refresh_token)
+        localStorage.setItem("refresh_token", data.refresh_token);
+      setAuthed(true);
+      window.location.reload();
     } catch (err) {
       setError(err instanceof Error ? err.message : "حدث خطأ");
     } finally {
@@ -77,39 +67,54 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
         <img src="/logo.svg" alt="" width={64} height={64} className="mx-auto" />
         <h1 className="text-xl font-bold">عين المنيا</h1>
         <p className="text-sm text-muted-foreground">
-          {step === "phone"
-            ? "سجّل الدخول برقم هاتف المسؤول"
-            : "أدخل رمز التحقق المرسل إليك"}
+          تسجيل دخول المسؤولين بالبريد الإلكتروني وكلمة المرور
         </p>
-        {step === "phone" ? (
+
+        <input
+          dir="ltr"
+          type="email"
+          autoComplete="username"
+          required
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder="admin@elminya.gov.eg"
+          className="w-full rounded-xl bg-black/5 px-4 py-3 text-center outline-none focus:ring-2 focus:ring-primary"
+        />
+
+        <div className="relative">
           <input
             dir="ltr"
-            inputMode="tel"
+            type={showPassword ? "text" : "password"}
+            autoComplete="current-password"
             required
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-            placeholder="01XXXXXXXXX"
-            className="w-full rounded-xl bg-black/5 px-4 py-3 text-center outline-none focus:ring-2 focus:ring-primary"
+            minLength={8}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="كلمة المرور"
+            className="w-full rounded-xl bg-black/5 px-4 py-3 pe-12 text-center outline-none focus:ring-2 focus:ring-primary"
           />
-        ) : (
-          <input
-            dir="ltr"
-            inputMode="numeric"
-            required
-            maxLength={6}
-            value={code}
-            onChange={(e) => setCode(e.target.value)}
-            placeholder="______"
-            className="w-full rounded-xl bg-black/5 px-4 py-3 text-center tracking-widest outline-none focus:ring-2 focus:ring-primary"
-          />
-        )}
+          <button
+            type="button"
+            onClick={() => setShowPassword((v) => !v)}
+            className="absolute inset-y-0 end-2 my-auto h-8 rounded-lg px-2 text-xs font-semibold text-muted-foreground hover:text-foreground"
+            aria-label={showPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
+          >
+            {showPassword ? "إخفاء" : "إظهار"}
+          </button>
+        </div>
+
         {error && <p className="text-sm text-red-600">{error}</p>}
+
         <button
           disabled={busy}
           className="w-full rounded-xl bg-primary text-white py-3 font-semibold disabled:opacity-60"
         >
-          {busy ? "..." : step === "phone" ? "إرسال الرمز" : "دخول"}
+          {busy ? "..." : "دخول"}
         </button>
+
+        <p className="text-[11px] text-muted-foreground">
+          الدخول مخصص لحسابات المسؤولين فقط. المواطنون يستخدمون تطبيق الهاتف.
+        </p>
       </form>
     </div>
   );
