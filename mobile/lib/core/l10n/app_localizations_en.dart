@@ -207,15 +207,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get upvoteCount => 'upvotes';
 
   @override
-  String get offlineQueueTitle => 'Offline Drafts';
+  String get offlineQueueTitle => 'Reports saved on this phone';
 
   @override
   String get offlineSavedMessage =>
-      'Report saved locally. It will automatically upload once online.';
-
-  @override
-  String get offlineExpiredMessage =>
-      'Watermark timestamp expired (> 10 mins). Please take a fresh photo.';
+      'Saved on your phone. It will upload by itself once any network is back, however long that takes.';
 
   @override
   String get language => 'Language';
@@ -231,4 +227,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get logoutConfirm => 'Are you sure you want to sign out?';
+
+  @override
+  String get offlineQueueHint =>
+      'These reports are stored on your phone and upload automatically when the internet returns.';
+
+  @override
+  String get offlineSyncNow => 'Sync now';
+
+  @override
+  String get offlineDraftPending => 'Waiting for a connection';
+
+  @override
+  String get offlineDraftSyncing => 'Sending';
+
+  @override
+  String get offlineDraftFailed => 'Failed to send';
+
+  @override
+  String get offlineRetry => 'Retry';
+
+  @override
+  String get offlineSyncEmpty => 'Nothing waiting to send';
+
+  @override
+  String offlineSyncSummary(int uploaded, int failed, int waiting) {
+    return 'Uploaded $uploaded, failed $failed, waiting $waiting';
+  }
 }

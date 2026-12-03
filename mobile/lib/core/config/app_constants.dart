@@ -9,8 +9,10 @@ class AppConstants {
   // Shared secret for HMAC-SHA256 digital watermark signing
   // Matches backend WATERMARK_SECRET
   static const String watermarkSecret = 'ain_el_minya_watermark_secret_32char_key!';
-  static const int watermarkMaxAgeMinutes = 10;
-  static const int watermarkFutureToleranceSeconds = 30;
+  // Offline reports may be uploaded long after capture, so there is no maximum
+  // age on the client either. Only a future timestamp beyond clock tolerance is
+  // treated as invalid.
+  static const int watermarkFutureToleranceSeconds = 300;
 
   // El Minya Governorate Geographic Bounding Box
   static const double minLat = 27.5;

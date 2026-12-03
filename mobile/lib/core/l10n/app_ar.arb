@@ -2,7 +2,6 @@
   "@@locale": "ar",
   "appName": "عين المنيا",
   "appTagline": "منصة البلاغات والخدمات الذكية لمحافظة المنيا",
-
   "ok": "حسناً",
   "cancel": "إلغاء",
   "confirm": "تأكيد",
@@ -10,7 +9,6 @@
   "retry": "إعادة المحاولة",
   "loading": "جارٍ التحميل...",
   "error": "حدث خطأ غير متوقع",
-
   "loginTitle": "تسجيل الدخول",
   "loginSubtitle": "أدخل رقم هاتفك المحمول للمتابعة",
   "phoneLabel": "رقم الهاتف المحمول",
@@ -21,14 +19,12 @@
   "otpHint": "أدخل الرمز المكون من 6 أرقام",
   "verify": "تحقق والمتابعة",
   "resendOtp": "إعادة إرسال الرمز",
-
   "navMap": "الخريطة",
   "navMyReports": "بلاغاتي",
   "navNewReport": "تقديم بلاغ",
   "navNotifications": "الإشعارات",
   "navAccount": "حسابي",
   "navProfile": "الملف الشخصي",
-
   "cameraTitle": "التقاط صورة البلاغ",
   "cameraHint": "التقاط مباشر فقط لتوثيق المشكلة بالبصمة الرقمية",
   "watermarkNotice": "صورة موثقة رقمياً ومحددة جغرافياً بمحافظة المنيا",
@@ -36,7 +32,6 @@
   "gpsAcquiring": "جاري تحديد إحداثيات GPS...",
   "gpsError": "تعذر الحصول على إحداثيات الموقع",
   "outsideBoundsError": "الموقع خارج النطاق الجغرافي لمحافظة المنيا",
-
   "reportFormTitle": "تفاصيل البلاغ",
   "categorySelect": "اختر فئة البلاغ",
   "catGarbage": "تراكم القمامة",
@@ -44,7 +39,6 @@
   "catLighting": "أعطال الإنارة",
   "catWater": "تسريبات المياه",
   "catOther": "مشكلة أخرى",
-
   "descriptionLabel": "وصف المشكلة",
   "descriptionHint": "صف المشكلة بدقة (لا يقل عن 20 حرفاً)...",
   "addressOptional": "العنوان أو معلم قريب (اختياري)",
@@ -54,13 +48,11 @@
   "resetToPhotoLocation": "إعادة تعيين لموقع الصورة",
   "submitReport": "إرسال البلاغ",
   "submitting": "جارٍ إرسال البلاغ وتوثيقه...",
-
   "reportSuccessTitle": "تم تسجيل البلاغ بنجاح",
   "reportSuccessSubtitle": "شكراً لمساهمتك الإيجابية في خدمة محافظة المنيا",
   "reportNumber": "رقم البلاغ",
   "trackReport": "متابعة حالة البلاغ",
   "backToHome": "العودة للرئيسية",
-
   "statusSubmitted": "تم التقديم",
   "statusInReview": "قيد المراجعة",
   "statusRouted": "تم التوجيه",
@@ -69,18 +61,35 @@
   "statusResolved": "تم الحل",
   "statusRejected": "مرفوض",
   "statusDuplicate": "مكرر",
-
   "upvote": "تأييد البلاغ",
   "upvoted": "تم التأييد",
   "upvoteCount": "تأييد",
-
-  "offlineQueueTitle": "مسودات غير متصلة",
-  "offlineSavedMessage": "تم حفظ البلاغ محلياً وسيتم رفعه تلقائياً عند استعادة الاتصال.",
-  "offlineExpiredMessage": "انتهت صلاحية البصمة الزمنية للبلاغ (تجاوزت 10 دقائق). يرجى التقاط صورة حديثة.",
-
+  "offlineQueueTitle": "بلاغات محفوظة على الهاتف",
+  "offlineSavedMessage": "تم حفظ البلاغ على هاتفك وسيُرفع تلقائياً عند عودة أي شبكة، مهما طال الوقت.",
   "language": "اللغة",
   "langArabic": "العربية",
   "langEnglish": "English",
   "logout": "تسجيل الخروج",
-  "logoutConfirm": "هل أنت متأكد من تسجيل الخروج؟"
+  "logoutConfirm": "هل أنت متأكد من تسجيل الخروج؟",
+  "offlineQueueHint": "هذه البلاغات محفوظة على هاتفك. تُرفع تلقائياً عند عودة الإنترنت.",
+  "offlineSyncNow": "مزامنة الآن",
+  "offlineDraftPending": "بانتظار الاتصال",
+  "offlineDraftSyncing": "جاري الإرسال",
+  "offlineDraftFailed": "فشل الإرسال",
+  "offlineRetry": "إعادة المحاولة",
+  "offlineSyncEmpty": "لا توجد بلاغات بانتظار الإرسال",
+  "offlineSyncSummary": "تم رفع {uploaded}، فشل {failed}، بانتظار الاتصال {waiting}",
+  "@offlineSyncSummary": {
+    "placeholders": {
+      "uploaded": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      },
+      "waiting": {
+        "type": "int"
+      }
+    }
+  }
 }

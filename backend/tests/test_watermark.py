@@ -44,24 +44,58 @@ def test_valid_watermark_passes(base_metadata):
     assert is_watermark_valid(base_metadata, sig, user_id=base_metadata["user_id"], lat=28.109885, lng=30.750301) is True
 
 
-def test_expired_timestamp_fails(base_metadata):
-    """Test that timestamps older than 10 minutes fail freshness validation."""
-    expired_time = (datetime.now(timezone.utc) - timedelta(minutes=11)).isoformat()
-    base_metadata["captured_at"] = expired_time
+def test_old_capture_is_accepted(base_metadata):
+    """An offline capture uploaded days later is still valid: no maximum age."""
+    old_time = (datetime.now(timezone.utc) - timedelta(days=3)).isoformat()
+    base_metadata["captured_at"] = old_time
     sig = compute_watermark_signature(base_metadata)
 
-    assert verify_watermark_freshness(expired_time) is False
+    assert verify_watermark_freshness(old_time) is True
 
+    # Full validation passes for an old but validly signed capture.
+    validate_watermark(
+        base_metadata,
+        sig,
+        user_id=base_metadata["user_id"],
+        lat=28.109885,
+        lng=30.750301,
+    )
+
+
+def test_backdated_capture_breaks_signature(base_metadata):
+    """Rewriting captured_at to look recent invalidates the signature."""
+    old_time = (datetime.now(timezone.utc) - timedelta(days=3)).isoformat()
+    base_metadata["captured_at"] = old_time
+    sig = compute_watermark_signature(base_metadata)
+
+    backdated = dict(base_metadata)
+    backdated["captured_at"] = datetime.now(timezone.utc).isoformat()
+
+    assert verify_watermark_signature(backdated, sig) is False
     with pytest.raises(HTTPException) as exc_info:
-        validate_watermark(base_metadata, sig)
+        validate_watermark(backdated, sig, user_id=base_metadata["user_id"])
     assert exc_info.value.status_code == 422
     assert exc_info.value.detail["code"] == "INVALID_WATERMARK"
-    assert "الصورة غير موثقة" in exc_info.value.detail["message_ar"]
+
+
+def test_moved_capture_breaks_signature(base_metadata):
+    """A photo cannot be moved to another location: lat/lng are signed."""
+    old_time = (datetime.now(timezone.utc) - timedelta(hours=6)).isoformat()
+    base_metadata["captured_at"] = old_time
+    sig = compute_watermark_signature(base_metadata)
+
+    moved = dict(base_metadata)
+    moved["lat"] = "28.200000"
+
+    assert verify_watermark_signature(moved, sig) is False
+    with pytest.raises(HTTPException) as exc_info:
+        validate_watermark(moved, sig, user_id=base_metadata["user_id"])
+    assert exc_info.value.status_code == 422
 
 
 def test_future_skew_fails(base_metadata):
-    """Test that future timestamp beyond 30 seconds tolerance fails."""
-    future_time = (datetime.now(timezone.utc) + timedelta(minutes=2)).isoformat()
+    """Test that a future timestamp beyond tolerated clock drift fails."""
+    future_time = (datetime.now(timezone.utc) + timedelta(minutes=10)).isoformat()
     base_metadata["captured_at"] = future_time
     sig = compute_watermark_signature(base_metadata)
 
@@ -70,6 +104,13 @@ def test_future_skew_fails(base_metadata):
     with pytest.raises(HTTPException) as exc_info:
         validate_watermark(base_metadata, sig)
     assert exc_info.value.status_code == 422
+
+
+def test_explicit_max_age_still_enforced_when_configured(base_metadata):
+    """A deployment may opt back into a maximum age; the knob still works."""
+    old_time = (datetime.now(timezone.utc) - timedelta(minutes=45)).isoformat()
+    assert verify_watermark_freshness(old_time, max_age_minutes=10) is False
+    assert verify_watermark_freshness(old_time, max_age_minutes=60) is True
 
 
 def test_tampered_metadata_fails(base_metadata):

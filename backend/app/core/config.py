@@ -22,7 +22,13 @@ class Settings(BaseSettings):
 
     # Watermark Security
     WATERMARK_SECRET: str = "ain_el_minya_watermark_secret_32char_key!"
-    WATERMARK_MAX_AGE_MINUTES: int = 10
+    # 0 = no maximum age. A report captured with no connection may be uploaded
+    # days later, so a signed capture stays valid however long the upload waits.
+    # The capture time and coordinates are part of the HMAC-signed metadata, so
+    # they still cannot be edited, moved or backdated.
+    WATERMARK_MAX_AGE_MINUTES: int = 0
+    # Tolerated device clock drift for a capture time in the future.
+    WATERMARK_MAX_FUTURE_SKEW_SECONDS: int = 300
 
     # Database
     DATABASE_URL: str = "postgresql+asyncpg://postgres:postgres_secure_password_dev@db:5432/ain_el_minya"

@@ -61,16 +61,43 @@ void main() {
       expect(tamperedSig, isNot(equals(validSig)));
     });
 
-    test('Freshness window checks: accepts <10 minutes, rejects >10 minutes', () {
-      final now = DateTime.now().toUtc();
+    test('captured_at is signed, so backdating an old photo breaks the signature', () {
+      final oldMetadata = <String, dynamic>{
+        'app_version': '1.0.0',
+        'captured_at': '2026-11-20T10:00:00Z',
+        'lat': '28.109885',
+        'lng': '30.750301',
+        'nonce': 'a1b2c3d4e5f60718',
+        'user_id': 'd3b07384-d113-4c9f-8611-a83d735049b1',
+      };
+      final oldSig = WatermarkService.computeSignature(oldMetadata, watermarkSecret);
 
-      final fresh = now.subtract(const Duration(minutes: 5)).toIso8601String();
-      final expired = now.subtract(const Duration(minutes: 15)).toIso8601String();
-      final farFuture = now.add(const Duration(minutes: 5)).toIso8601String();
+      final backdated = Map<String, dynamic>.from(oldMetadata);
+      backdated['captured_at'] = DateTime.now().toUtc().toIso8601String();
 
-      expect(WatermarkService.isTimestampFresh(fresh), isTrue);
-      expect(WatermarkService.isTimestampFresh(expired), isFalse);
-      expect(WatermarkService.isTimestampFresh(farFuture), isFalse);
+      expect(
+        WatermarkService.computeSignature(backdated, watermarkSecret),
+        isNot(equals(oldSig)),
+      );
+    });
+
+    test('A draft keeps the signed capture time it was created with', () {
+      // The client no longer drops old captures: the server accepts a signed
+      // capture however old it is, so the draft uploads whenever it can.
+      final metadata = <String, dynamic>{
+        'app_version': '1.0.0',
+        'captured_at': '2026-11-20T10:00:00Z',
+        'lat': '28.109885',
+        'lng': '30.750301',
+        'nonce': 'a1b2c3d4e5f60718',
+        'user_id': 'd3b07384-d113-4c9f-8611-a83d735049b1',
+      };
+      final signature = WatermarkService.computeSignature(metadata, watermarkSecret);
+
+      expect(
+        signature,
+        'eb5ef71914a9504b1cc50a92de5706b850e34f195670b3da6a13a0d96d400c4d',
+      );
     });
 
     test('Secure nonce generator produces 32-character hexadecimal string', () {

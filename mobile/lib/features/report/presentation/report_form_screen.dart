@@ -64,27 +64,36 @@ class _ReportFormScreenState extends ConsumerState<ReportFormScreen> {
       district: _districtController.text.trim().isNotEmpty ? _districtController.text.trim() : null,
     );
 
-    final success = await controller.submit(userId: userId);
+    final outcome = await controller.submit(userId: userId);
     final submissionState = ref.read(reportSubmissionControllerProvider);
 
     if (!mounted) return;
 
-    if (success) {
-      ref.read(mapStateProvider.notifier).fetchMapReports();
-      ref.read(myReportsProvider.notifier).fetchReports();
-      if (submissionState.isOfflineSaved) {
+    switch (outcome) {
+      case SubmitOutcome.success:
+        ref.read(mapStateProvider.notifier).fetchMapReports();
+        ref.read(myReportsProvider.notifier).fetchReports();
+        if (submissionState.submittedReport != null) {
+          controller.reset();
+          context.go(RoutePaths.reportSuccess, extra: submissionState.submittedReport);
+        }
+        break;
+      case SubmitOutcome.queuedOffline:
+        ref.read(mapStateProvider.notifier).fetchMapReports();
+        ref.read(myReportsProvider.notifier).fetchReports();
         _showOfflineSavedDialog();
-      } else if (submissionState.submittedReport != null) {
-        controller.reset();
-        context.go(RoutePaths.reportSuccess, extra: submissionState.submittedReport);
-      }
-    } else if (submissionState.errorMessage != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(submissionState.errorMessage!),
-          backgroundColor: Theme.of(context).colorScheme.error,
-        ),
-      );
+        break;
+      case SubmitOutcome.rejected:
+      case SubmitOutcome.invalid:
+        final message = submissionState.errorMessage ?? 'تعذر إرسال البلاغ';
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(message),
+            backgroundColor: Theme.of(context).colorScheme.error,
+            duration: const Duration(seconds: 6),
+          ),
+        );
+        break;
     }
   }
 

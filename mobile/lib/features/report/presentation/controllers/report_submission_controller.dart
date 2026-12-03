@@ -8,6 +8,22 @@ import '../../data/models/offline_report_draft.dart';
 import '../../data/models/report_model.dart';
 import '../../data/offline_queue_service.dart';
 
+/// What happened to one submission attempt.
+enum SubmitOutcome {
+  /// The server accepted the report.
+  success,
+
+  /// No connection (or the session was being restored): the report is stored on
+  /// the phone and will upload by itself when a connection comes back.
+  queuedOffline,
+
+  /// The server answered and refused the report. Nothing was stored.
+  rejected,
+
+  /// The form itself was not valid, so nothing was sent.
+  invalid,
+}
+
 class ReportSubmissionState {
   final WatermarkedPhoto? watermarkedPhoto;
   final String category;
@@ -115,17 +131,17 @@ class ReportSubmissionController extends StateNotifier<ReportSubmissionState> {
     state = state.copyWith(address: address, district: district);
   }
 
-  Future<bool> submit({required String userId}) async {
+  Future<SubmitOutcome> submit({required String userId}) async {
     final photo = state.watermarkedPhoto;
     if (photo == null) {
       state = state.copyWith(errorMessage: 'يرجى التقاط صورة المشكلة أولاً');
-      return false;
+      return SubmitOutcome.invalid;
     }
 
     final descError = Validators.validateDescription(state.description);
     if (descError != null) {
       state = state.copyWith(errorMessage: descError);
-      return false;
+      return SubmitOutcome.invalid;
     }
 
     // Verify distance tolerance between photo and confirmed pin (0.001 deg)
@@ -138,31 +154,31 @@ class ReportSubmissionController extends StateNotifier<ReportSubmissionState> {
       state = state.copyWith(
         errorMessage: 'لا يمكن تحريك الدبوس لأكثر من 100 متر عن موقع التقاط الصورة',
       );
-      return false;
+      return SubmitOutcome.invalid;
     }
 
     state = state.copyWith(isSubmitting: true, errorMessage: null);
 
+    final sortedMetadata = WatermarkService.canonicalJson(photo.metadata);
+
+    final formData = FormData.fromMap({
+      'description': state.description.trim(),
+      'category': state.category.trim().toLowerCase(),
+      'lat': state.confirmedLat,
+      'lng': state.confirmedLng,
+      if (state.address != null && state.address!.isNotEmpty)
+        'address': state.address,
+      if (state.district != null && state.district!.isNotEmpty)
+        'district': state.district,
+      'photo_metadata': sortedMetadata,
+      'photo_signature': photo.signature,
+      'photo': MultipartFile.fromBytes(
+        photo.imageBytes,
+        filename: 'report_${DateTime.now().millisecondsSinceEpoch}.jpg',
+      ),
+    });
+
     try {
-      final sortedMetadata = WatermarkService.canonicalJson(photo.metadata);
-
-      final formData = FormData.fromMap({
-        'description': state.description.trim(),
-        'category': state.category.trim().toLowerCase(),
-        'lat': state.confirmedLat,
-        'lng': state.confirmedLng,
-        if (state.address != null && state.address!.isNotEmpty)
-          'address': state.address,
-        if (state.district != null && state.district!.isNotEmpty)
-          'district': state.district,
-        'photo_metadata': sortedMetadata,
-        'photo_signature': photo.signature,
-        'photo': MultipartFile.fromBytes(
-          photo.imageBytes,
-          filename: 'report_${DateTime.now().millisecondsSinceEpoch}.jpg',
-        ),
-      });
-
       final response = await _apiService.submitReport(formData);
       if (response.statusCode == 200 || response.statusCode == 201) {
         final report = ReportModel.fromJson(response.data as Map<String, dynamic>);
@@ -170,44 +186,72 @@ class ReportSubmissionController extends StateNotifier<ReportSubmissionState> {
           isSubmitting: false,
           submittedReport: report,
         );
-        return true;
+        return SubmitOutcome.success;
       }
 
-      throw Exception('Server returned ${response.statusCode}');
+      // A non-2xx answer without an exception still means the server refused it.
+      state = state.copyWith(
+        isSubmitting: false,
+        errorMessage: 'رفض الخادم البلاغ (رمز ${response.statusCode})',
+      );
+      return SubmitOutcome.rejected;
+    } on DioException catch (e) {
+      if (isRetryableFailure(e)) {
+        // No connection: keep the report on the phone, photo bytes included.
+        return _queueOffline(photo: photo, userId: userId);
+      }
+
+      // The server answered and refused it. Show its reason; never pretend the
+      // report was saved when it was actually rejected.
+      state = state.copyWith(
+        isSubmitting: false,
+        errorMessage: describeServerRejection(e),
+      );
+      return SubmitOutcome.rejected;
     } catch (e) {
-      // Offline fallback: store in Hive vault
-      try {
-        final draftId = const Uuid().v4();
-        final draft = OfflineReportDraft(
-          id: draftId,
-          userId: userId,
-          category: state.category,
-          description: state.description,
-          lat: state.confirmedLat,
-          lng: state.confirmedLng,
-          address: state.address,
-          district: state.district,
-          photoPath: photo.localFilePath ?? '',
-          photoMetadata: photo.metadata,
-          photoSignature: photo.signature,
-          createdAt: DateTime.now().toUtc().toIso8601String(),
-        );
+      state = state.copyWith(
+        isSubmitting: false,
+        errorMessage: 'فشل إرسال البلاغ: $e',
+      );
+      return SubmitOutcome.rejected;
+    }
+  }
 
-        await _offlineService.saveDraft(draft);
+  /// Stores the report on the phone so it uploads when a connection returns.
+  Future<SubmitOutcome> _queueOffline({
+    required WatermarkedPhoto photo,
+    required String userId,
+  }) async {
+    try {
+      final draft = OfflineReportDraft(
+        id: const Uuid().v4(),
+        userId: userId,
+        category: state.category.trim().toLowerCase(),
+        description: state.description.trim(),
+        lat: state.confirmedLat,
+        lng: state.confirmedLng,
+        address: state.address,
+        district: state.district,
+        photoBytes: photo.imageBytes,
+        photoMetadata: photo.metadata,
+        photoSignature: photo.signature,
+        createdAt: DateTime.now().toUtc().toIso8601String(),
+      );
 
-        state = state.copyWith(
-          isSubmitting: false,
-          isOfflineSaved: true,
-          errorMessage: null,
-        );
-        return true;
-      } catch (vaultError) {
-        state = state.copyWith(
-          isSubmitting: false,
-          errorMessage: 'فشل إرسال البلاغ وفشل الحفظ دون اتصال: $vaultError',
-        );
-        return false;
-      }
+      await _offlineService.saveDraft(draft);
+
+      state = state.copyWith(
+        isSubmitting: false,
+        isOfflineSaved: true,
+        errorMessage: null,
+      );
+      return SubmitOutcome.queuedOffline;
+    } catch (vaultError) {
+      state = state.copyWith(
+        isSubmitting: false,
+        errorMessage: 'فشل إرسال البلاغ وفشل الحفظ دون اتصال: $vaultError',
+      );
+      return SubmitOutcome.rejected;
     }
   }
 }

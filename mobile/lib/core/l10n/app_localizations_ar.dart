@@ -204,15 +204,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get upvoteCount => 'تأييد';
 
   @override
-  String get offlineQueueTitle => 'مسودات غير متصلة';
+  String get offlineQueueTitle => 'بلاغات محفوظة على الهاتف';
 
   @override
   String get offlineSavedMessage =>
-      'تم حفظ البلاغ محلياً وسيتم رفعه تلقائياً عند استعادة الاتصال.';
-
-  @override
-  String get offlineExpiredMessage =>
-      'انتهت صلاحية البصمة الزمنية للبلاغ (تجاوزت 10 دقائق). يرجى التقاط صورة حديثة.';
+      'تم حفظ البلاغ على هاتفك وسيُرفع تلقائياً عند عودة أي شبكة، مهما طال الوقت.';
 
   @override
   String get language => 'اللغة';
@@ -228,4 +224,31 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get logoutConfirm => 'هل أنت متأكد من تسجيل الخروج؟';
+
+  @override
+  String get offlineQueueHint =>
+      'هذه البلاغات محفوظة على هاتفك. تُرفع تلقائياً عند عودة الإنترنت.';
+
+  @override
+  String get offlineSyncNow => 'مزامنة الآن';
+
+  @override
+  String get offlineDraftPending => 'بانتظار الاتصال';
+
+  @override
+  String get offlineDraftSyncing => 'جاري الإرسال';
+
+  @override
+  String get offlineDraftFailed => 'فشل الإرسال';
+
+  @override
+  String get offlineRetry => 'إعادة المحاولة';
+
+  @override
+  String get offlineSyncEmpty => 'لا توجد بلاغات بانتظار الإرسال';
+
+  @override
+  String offlineSyncSummary(int uploaded, int failed, int waiting) {
+    return 'تم رفع $uploaded، فشل $failed، بانتظار الاتصال $waiting';
+  }
 }

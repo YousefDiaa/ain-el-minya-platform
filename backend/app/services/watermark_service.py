@@ -94,10 +94,19 @@ def parse_iso_datetime(dt_str: str) -> datetime:
 def verify_watermark_freshness(
     captured_at_str: str,
     max_age_minutes: Optional[int] = None,
-    future_skew_seconds: int = 30,
+    future_skew_seconds: Optional[int] = None,
 ) -> bool:
     """
-    Validate that captured_at is within max_age_minutes and not skewed too far into future.
+    Validate the signed capture timestamp.
+
+    Offline capture is a supported flow: a volunteer photographs the problem with
+    no connection and the app uploads it later, possibly hours or days after.
+    There is therefore no maximum age by default (WATERMARK_MAX_AGE_MINUTES = 0).
+    Anti-fraud rests on the signature instead: captured_at and the coordinates are
+    part of the HMAC-signed metadata, so editing, moving or backdating them breaks
+    the signature and the report is refused.
+
+    A capture time in the future beyond the tolerated clock drift is still refused.
     """
     if not captured_at_str:
         return False
@@ -107,17 +116,23 @@ def verify_watermark_freshness(
     except Exception:
         return False
 
-    max_age = max_age_minutes if max_age_minutes is not None else settings.WATERMARK_MAX_AGE_MINUTES
+    max_age = settings.WATERMARK_MAX_AGE_MINUTES if max_age_minutes is None else max_age_minutes
+    skew = (
+        settings.WATERMARK_MAX_FUTURE_SKEW_SECONDS
+        if future_skew_seconds is None
+        else future_skew_seconds
+    )
     now = datetime.now(timezone.utc)
 
-    # Prevent clock-skew / future timestamps beyond tolerance
-    if captured_at > now + timedelta(seconds=future_skew_seconds):
+    # A timestamp in the future beyond tolerated clock drift is a tamper signal.
+    if captured_at > now + timedelta(seconds=skew):
         return False
 
-    # Prevent expired timestamps
-    age = (now - captured_at).total_seconds() / 60.0
-    if age > max_age:
-        return False
+    # 0 or negative means "no expiry": an offline capture may be uploaded late.
+    if max_age is not None and max_age > 0:
+        age = (now - captured_at).total_seconds() / 60.0
+        if age > max_age:
+            return False
 
     return True
 
@@ -141,7 +156,7 @@ def validate_watermark(
             detail=INVALID_WATERMARK_DETAIL,
         )
 
-    # 2. Freshness check
+    # 2. Capture-time sanity check (no expiry: offline captures upload late)
     captured_at = metadata.get("captured_at")
     if not captured_at or not verify_watermark_freshness(str(captured_at)):
         raise HTTPException(

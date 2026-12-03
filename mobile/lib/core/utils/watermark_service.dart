@@ -161,16 +161,5 @@ class WatermarkService {
     );
   }
 
-  /// Checks if a draft's watermark timestamp is still within freshness tolerance (10 mins).
-  static bool isTimestampFresh(String capturedAtIso, {int maxAgeMinutes = AppConstants.watermarkMaxAgeMinutes}) {
-    try {
-      final captured = DateTime.parse(capturedAtIso).toUtc();
-      final now = DateTime.now().toUtc();
-      final diff = now.difference(captured);
-      // Backend allows max 10 mins old and 30s in future
-      return diff.inSeconds >= -30 && diff.inMinutes < maxAgeMinutes;
-    } catch (_) {
-      return false;
-    }
-  }
+
 }

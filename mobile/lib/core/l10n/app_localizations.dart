@@ -485,20 +485,14 @@ abstract class AppLocalizations {
   /// No description provided for @offlineQueueTitle.
   ///
   /// In ar, this message translates to:
-  /// **'مسودات غير متصلة'**
+  /// **'بلاغات محفوظة على الهاتف'**
   String get offlineQueueTitle;
 
   /// No description provided for @offlineSavedMessage.
   ///
   /// In ar, this message translates to:
-  /// **'تم حفظ البلاغ محلياً وسيتم رفعه تلقائياً عند استعادة الاتصال.'**
+  /// **'تم حفظ البلاغ على هاتفك وسيُرفع تلقائياً عند عودة أي شبكة، مهما طال الوقت.'**
   String get offlineSavedMessage;
-
-  /// No description provided for @offlineExpiredMessage.
-  ///
-  /// In ar, this message translates to:
-  /// **'انتهت صلاحية البصمة الزمنية للبلاغ (تجاوزت 10 دقائق). يرجى التقاط صورة حديثة.'**
-  String get offlineExpiredMessage;
 
   /// No description provided for @language.
   ///
@@ -529,6 +523,54 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'هل أنت متأكد من تسجيل الخروج؟'**
   String get logoutConfirm;
+
+  /// No description provided for @offlineQueueHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذه البلاغات محفوظة على هاتفك. تُرفع تلقائياً عند عودة الإنترنت.'**
+  String get offlineQueueHint;
+
+  /// No description provided for @offlineSyncNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'مزامنة الآن'**
+  String get offlineSyncNow;
+
+  /// No description provided for @offlineDraftPending.
+  ///
+  /// In ar, this message translates to:
+  /// **'بانتظار الاتصال'**
+  String get offlineDraftPending;
+
+  /// No description provided for @offlineDraftSyncing.
+  ///
+  /// In ar, this message translates to:
+  /// **'جاري الإرسال'**
+  String get offlineDraftSyncing;
+
+  /// No description provided for @offlineDraftFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'فشل الإرسال'**
+  String get offlineDraftFailed;
+
+  /// No description provided for @offlineRetry.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة المحاولة'**
+  String get offlineRetry;
+
+  /// No description provided for @offlineSyncEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد بلاغات بانتظار الإرسال'**
+  String get offlineSyncEmpty;
+
+  /// No description provided for @offlineSyncSummary.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم رفع {uploaded}، فشل {failed}، بانتظار الاتصال {waiting}'**
+  String offlineSyncSummary(int uploaded, int failed, int waiting);
 }
 
 class _AppLocalizationsDelegate

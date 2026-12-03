@@ -1,6 +1,11 @@
-import '../../../../core/utils/watermark_service.dart';
+import 'dart:typed_data';
 
 /// Data model representing an offline civic report draft persisted in Hive.
+///
+/// A draft never expires. It waits on the phone until any connection returns,
+/// however long that takes. The watermarked photo bytes travel inside the draft,
+/// so nothing depends on a temporary camera file still existing when the upload
+/// finally happens.
 class OfflineReportDraft {
   final String id;
   final String userId;
@@ -10,11 +15,18 @@ class OfflineReportDraft {
   final double lng;
   final String? address;
   final String? district;
-  final String photoPath;
+
+  /// Watermarked JPEG bytes, stored with the draft so the report can be sent
+  /// hours or days later without the original file.
+  final Uint8List? photoBytes;
+
   final Map<String, dynamic> photoMetadata;
   final String photoSignature;
   final String createdAt;
-  final String status; // 'pending' | 'syncing' | 'failed' | 'expired'
+
+  /// 'pending' (waiting for a connection), 'syncing' (upload in progress),
+  /// 'failed' (the server answered and refused it, reason in [lastError]).
+  final String status;
   final String? lastError;
   final int retryCount;
 
@@ -27,7 +39,7 @@ class OfflineReportDraft {
     required this.lng,
     this.address,
     this.district,
-    required this.photoPath,
+    this.photoBytes,
     required this.photoMetadata,
     required this.photoSignature,
     required this.createdAt,
@@ -36,11 +48,9 @@ class OfflineReportDraft {
     this.retryCount = 0,
   });
 
-  /// Checks if this draft has exceeded the 10-minute watermark freshness window.
-  bool get isExpired {
-    final capturedAt = photoMetadata['captured_at'] as String? ?? createdAt;
-    return !WatermarkService.isTimestampFresh(capturedAt);
-  }
+  bool get hasPhoto => photoBytes != null && photoBytes!.isNotEmpty;
+
+  bool get isFailed => status == 'failed';
 
   Map<String, dynamic> toMap() {
     return {
@@ -52,7 +62,7 @@ class OfflineReportDraft {
       'lng': lng,
       'address': address,
       'district': district,
-      'photoPath': photoPath,
+      'photoBytes': photoBytes,
       'photoMetadata': photoMetadata,
       'photoSignature': photoSignature,
       'createdAt': createdAt,
@@ -63,19 +73,27 @@ class OfflineReportDraft {
   }
 
   factory OfflineReportDraft.fromMap(Map<dynamic, dynamic> map) {
+    final rawBytes = map['photoBytes'];
+    Uint8List? bytes;
+    if (rawBytes is Uint8List) {
+      bytes = rawBytes;
+    } else if (rawBytes is List) {
+      bytes = Uint8List.fromList(rawBytes.whereType<int>().toList());
+    }
+
     return OfflineReportDraft(
       id: map['id'] as String,
       userId: map['userId'] as String? ?? '',
-      category: map['category'] as String,
-      description: map['description'] as String,
+      category: map['category'] as String? ?? '',
+      description: map['description'] as String? ?? '',
       lat: (map['lat'] as num).toDouble(),
       lng: (map['lng'] as num).toDouble(),
       address: map['address'] as String?,
       district: map['district'] as String?,
-      photoPath: map['photoPath'] as String,
+      photoBytes: bytes,
       photoMetadata: Map<String, dynamic>.from(map['photoMetadata'] as Map? ?? {}),
-      photoSignature: map['photoSignature'] as String,
-      createdAt: map['createdAt'] as String,
+      photoSignature: map['photoSignature'] as String? ?? '',
+      createdAt: map['createdAt'] as String? ?? '',
       status: (map['status'] as String?) ?? 'pending',
       lastError: map['lastError'] as String?,
       retryCount: (map['retryCount'] as int?) ?? 0,
@@ -85,6 +103,7 @@ class OfflineReportDraft {
   OfflineReportDraft copyWith({
     String? status,
     String? lastError,
+    bool clearError = false,
     int? retryCount,
   }) {
     return OfflineReportDraft(
@@ -96,12 +115,12 @@ class OfflineReportDraft {
       lng: lng,
       address: address,
       district: district,
-      photoPath: photoPath,
+      photoBytes: photoBytes,
       photoMetadata: photoMetadata,
       photoSignature: photoSignature,
       createdAt: createdAt,
       status: status ?? this.status,
-      lastError: lastError ?? this.lastError,
+      lastError: clearError ? null : (lastError ?? this.lastError),
       retryCount: retryCount ?? this.retryCount,
     );
   }

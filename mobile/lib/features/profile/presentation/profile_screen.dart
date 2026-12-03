@@ -7,10 +7,39 @@ import '../../../core/l10n/app_localizations.dart';
 import '../../../core/l10n/l10n_provider.dart';
 import '../../../core/widgets/ds.dart';
 import '../../auth/providers/auth_provider.dart';
+import '../../map/providers/map_provider.dart';
+import '../../my_reports/providers/my_reports_provider.dart';
+import '../../report/data/models/offline_report_draft.dart';
 import '../../report/data/offline_queue_service.dart';
 
-class ProfileScreen extends ConsumerWidget {
+class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
+
+  @override
+  ConsumerState<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends ConsumerState<ProfileScreen> {
+  bool _syncing = false;
+
+  /// Uploads every draft on the phone and reports what really happened.
+  Future<void> _syncNow(OfflineQueueService service) async {
+    setState(() => _syncing = true);
+    final result = await service.syncPendingDrafts();
+    if (!mounted) return;
+    setState(() => _syncing = false);
+
+    ref.read(mapStateProvider.notifier).fetchMapReports();
+    ref.read(myReportsProvider.notifier).fetchReports();
+
+    final l10n = AppLocalizations.of(context);
+    final message = result.total == 0
+        ? l10n.offlineSyncEmpty
+        : l10n.offlineSyncSummary(result.uploaded, result.failed, result.waiting);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  }
 
   /// Falls back to a friendly label when the backend has no real name and
   /// echoes the phone number back as the display name.
@@ -38,7 +67,7 @@ class ProfileScreen extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final authState = ref.watch(authStateProvider);
     final locale = ref.watch(localeProvider);
@@ -123,25 +152,6 @@ class ProfileScreen extends ConsumerWidget {
                         ),
                         const _RowDivider(),
                         _Row(
-                          icon: Icons.cloud_queue_rounded,
-                          title: l10n.offlineQueueTitle,
-                          subtitle: '${offlineDrafts.length} مسودة محفوظة محلياً',
-                          trailing: offlineDrafts.isNotEmpty
-                              ? TextButton(
-                                  onPressed: () async {
-                                    final count = await offlineService.syncPendingDrafts();
-                                    if (context.mounted) {
-                                      ScaffoldMessenger.of(context).showSnackBar(
-                                        SnackBar(content: Text('تمت مزامنة $count بلاغ بنجاح')),
-                                      );
-                                    }
-                                  },
-                                  child: const Text('مزامنة الآن'),
-                                )
-                              : null,
-                        ),
-                        const _RowDivider(),
-                        _Row(
                           icon: Icons.info_outline_rounded,
                           title: 'إصدار التطبيق',
                           subtitle: AppConstants.appVersion,
@@ -149,6 +159,54 @@ class ProfileScreen extends ConsumerWidget {
                       ],
                     ),
                   ),
+                  if (offlineDrafts.isNotEmpty) ...[
+                    const SizedBox(height: AppSpacing.md),
+                    DsCard(
+                      padding: const EdgeInsets.all(AppSpacing.lg),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Icon(Icons.cloud_queue_rounded, size: 20, color: scheme.primary),
+                              const SizedBox(width: AppSpacing.sm),
+                              Expanded(
+                                child: Text(
+                                  '${l10n.offlineQueueTitle} (${offlineDrafts.length})',
+                                  style: theme.textTheme.titleMedium,
+                                ),
+                              ),
+                              TextButton.icon(
+                                onPressed: _syncing ? null : () => _syncNow(offlineService),
+                                icon: _syncing
+                                    ? const SizedBox(
+                                        width: 16,
+                                        height: 16,
+                                        child: CircularProgressIndicator(strokeWidth: 2),
+                                      )
+                                    : const Icon(Icons.sync_rounded, size: 18),
+                                label: Text(l10n.offlineSyncNow),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
+                          Text(
+                            l10n.offlineQueueHint,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: scheme.onSurfaceVariant,
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.sm),
+                          ...offlineDrafts.map(
+                            (draft) => _DraftTile(
+                              draft: draft,
+                              onRetry: _syncing ? null : () => _syncNow(offlineService),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: AppSpacing.lg),
                   OutlinedButton.icon(
                     style: OutlinedButton.styleFrom(
@@ -250,6 +308,81 @@ class _RowDivider extends StatelessWidget {
       indent: AppSpacing.lg,
       endIndent: AppSpacing.lg,
       color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.4),
+    );
+  }
+}
+
+
+class _DraftTile extends StatelessWidget {
+  final OfflineReportDraft draft;
+  final VoidCallback? onRetry;
+
+  const _DraftTile({required this.draft, this.onRetry});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+
+    late final String statusLabel;
+    late final Color statusColor;
+    switch (draft.status) {
+      case 'failed':
+        statusLabel = l10n.offlineDraftFailed;
+        statusColor = scheme.error;
+        break;
+      case 'syncing':
+        statusLabel = l10n.offlineDraftSyncing;
+        statusColor = scheme.primary;
+        break;
+      default:
+        statusLabel = l10n.offlineDraftPending;
+        statusColor = scheme.onSurfaceVariant;
+    }
+
+    return Container(
+      margin: const EdgeInsets.only(top: AppSpacing.sm),
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerHighest.withValues(alpha: 0.4),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: scheme.outlineVariant.withValues(alpha: 0.5)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              DsStatusPill(
+                label: statusLabel,
+                background: statusColor.withValues(alpha: 0.14),
+                foreground: statusColor,
+              ),
+              const Spacer(),
+              if (draft.isFailed && onRetry != null)
+                TextButton(
+                  onPressed: onRetry,
+                  child: Text(l10n.offlineRetry),
+                ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            draft.description,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.bodyMedium,
+          ),
+          if (draft.lastError != null && draft.lastError!.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              draft.lastError!,
+              style: theme.textTheme.bodySmall?.copyWith(color: scheme.error),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }
