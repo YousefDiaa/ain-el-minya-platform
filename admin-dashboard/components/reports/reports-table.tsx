@@ -469,9 +469,14 @@ export function ReportsTable({ initialReports }: ReportsTableProps) {
 /** Small evidence thumbnail; falls back to a neutral tile when there is no photo. */
 function ReportThumbnail({ url, alt }: { url?: string | null; alt: string }) {
   const src = getPhotoUrl(url);
-  if (!src) {
+  const [failed, setFailed] = useState(false);
+
+  if (!src || failed) {
     return (
-      <span className="w-9 h-9 rounded-lg bg-muted flex items-center justify-center shrink-0">
+      <span
+        className="w-9 h-9 rounded-lg bg-muted flex items-center justify-center shrink-0"
+        title={alt}
+      >
         <ImageOff className="w-4 h-4 text-muted-foreground" />
       </span>
     );
@@ -482,6 +487,7 @@ function ReportThumbnail({ url, alt }: { url?: string | null; alt: string }) {
       src={src}
       alt={alt}
       loading="lazy"
+      onError={() => setFailed(true)}
       className="w-9 h-9 rounded-lg object-cover border border-border shrink-0 bg-muted"
     />
   );
