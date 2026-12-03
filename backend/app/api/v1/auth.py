@@ -180,9 +180,12 @@ async def verify_otp(
 
     # Find the account. A phone with no account is not an error: the app
     # collects the citizen's details and finishes signup through /auth/register.
-    user_query = select(User).where(User.phone.in_(_phone_variants(phone)))
-    user_result = await db.execute(user_query)
-    user = user_result.scalar_one_or_none()
+    user_result = await db.execute(
+        select(User).where(User.phone.in_(_phone_variants(phone)))
+    )
+    candidates = user_result.scalars().all()
+    # Prefer the row whose stored phone matches exactly what was typed.
+    user = next((u for u in candidates if u.phone == phone), candidates[0] if candidates else None)
 
     if not user:
         await db.commit()
@@ -258,8 +261,10 @@ async def register(
         )
     phone = _normalize_phone(phone)
 
-    existing = await db.execute(select(User).where(User.phone.in_(_phone_variants(phone))))
-    if existing.scalar_one_or_none():
+    existing = await db.execute(
+        select(User).where(User.phone.in_(_phone_variants(phone))).limit(1)
+    )
+    if existing.scalars().first():
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail={
