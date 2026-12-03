@@ -26,7 +26,7 @@ from fastapi import (
     UploadFile,
     status,
 )
-from sqlalchemy import func, or_, select
+from sqlalchemy import func, or_, select, String
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -476,13 +476,13 @@ async def get_report_detail(
         report_uuid = uuid.UUID(clean_id)
         conditions.extend([
             Report.id == report_uuid,
-            func.replace(func.cast(Report.id, Report.id.type), "-", "") == report_uuid.hex,
+            func.replace(func.cast(Report.id, String), "-", "") == report_uuid.hex,
         ])
     except ValueError:
         hex_clean = clean_id.replace("-", "").lower()
         if len(hex_clean) >= 6:
             conditions.append(
-                func.replace(func.cast(Report.id, Report.id.type), "-", "").ilike(f"%{hex_clean}%")
+                func.replace(func.cast(Report.id, String), "-", "").ilike(f"%{hex_clean}%")
             )
 
     query = query.where(or_(*conditions))

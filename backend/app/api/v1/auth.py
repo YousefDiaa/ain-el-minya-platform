@@ -43,13 +43,31 @@ router = APIRouter(prefix="/auth", tags=["Authentication"])
 
 
 def _normalize_phone(value: str) -> str:
-    """Reduce a phone number to a comparable E.164-ish form."""
+    """Reduce a phone number to a comparable E.164-ish form.
+
+    Egyptian local numbers written as 0XXXXXXXXXX become +20XXXXXXXXXX so the
+    demo allowlist and account lookups behave the same however the number is
+    typed.
+    """
     cleaned = "".join(ch for ch in (value or "") if ch.isdigit() or ch == "+")
     if cleaned.startswith("00"):
         cleaned = "+" + cleaned[2:]
-    if cleaned and not cleaned.startswith("+"):
-        cleaned = "+" + cleaned
-    return cleaned
+    digits = cleaned[1:] if cleaned.startswith("+") else cleaned
+    if len(digits) == 11 and digits.startswith("0"):
+        digits = "20" + digits[1:]
+    return f"+{digits}" if digits else ""
+
+
+def _phone_variants(value: str) -> set:
+    """Every form the same number may be stored under in `users.phone`."""
+    raw = (value or "").strip()
+    normalized = _normalize_phone(raw)
+    variants = {raw, normalized}
+    if normalized.startswith("+20"):
+        variants.add("0" + normalized[3:])
+    if raw.startswith("0") and len(raw) == 11:
+        variants.add("+20" + raw[1:])
+    return {v for v in variants if v}
 
 
 def _demo_login_allowed(phone: str, code: str) -> bool:
@@ -162,7 +180,7 @@ async def verify_otp(
 
     # Find the account. A phone with no account is not an error: the app
     # collects the citizen's details and finishes signup through /auth/register.
-    user_query = select(User).where(User.phone == phone)
+    user_query = select(User).where(User.phone.in_(_phone_variants(phone)))
     user_result = await db.execute(user_query)
     user = user_result.scalar_one_or_none()
 
@@ -240,7 +258,7 @@ async def register(
         )
     phone = _normalize_phone(phone)
 
-    existing = await db.execute(select(User).where(User.phone == phone))
+    existing = await db.execute(select(User).where(User.phone.in_(_phone_variants(phone))))
     if existing.scalar_one_or_none():
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
