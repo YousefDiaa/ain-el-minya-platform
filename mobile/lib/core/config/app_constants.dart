@@ -6,9 +6,17 @@ class AppConstants {
   static const String appNameEn = 'Ain El Minya';
   static const String appVersion = '1.0.0';
 
-  // Shared secret for HMAC-SHA256 digital watermark signing
-  // Matches backend WATERMARK_SECRET
-  static const String watermarkSecret = 'ain_el_minya_watermark_secret_32char_key!';
+  // Shared secret for HMAC-SHA256 digital watermark signing. It must match the
+  // backend's WATERMARK_SECRET. The deployed value is supplied at build time:
+  //   flutter build apk --dart-define=WATERMARK_SECRET=<value>
+  // The fallback below is the local development default, so a build without the
+  // define only verifies against a backend that still uses that default.
+  static const String _watermarkSecretDefault =
+      'ain_el_minya_watermark_secret_32char_key!';
+  static const String _watermarkSecretFromEnv =
+      String.fromEnvironment('WATERMARK_SECRET');
+  static const String watermarkSecret =
+      _watermarkSecretFromEnv == '' ? _watermarkSecretDefault : _watermarkSecretFromEnv;
   // Offline reports may be uploaded long after capture, so there is no maximum
   // age on the client either. Only a future timestamp beyond clock tolerance is
   // treated as invalid.
