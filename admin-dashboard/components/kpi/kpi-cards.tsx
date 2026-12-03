@@ -70,28 +70,28 @@ export function KpiCards({ kpis, isArabic = true }: KpiCardsProps) {
   ];
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+    <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3 sm:gap-4">
       {cards.map((c) => {
         const IconComponent = c.icon;
         return (
           <div
             key={c.id}
-            className={`p-4 ios-card hover:shadow-[0_4px_20px_rgba(0,0,0,0.09)] hover:-translate-y-0.5 transition-all duration-200 relative overflow-hidden ${
+            className={`p-3 sm:p-4 ios-card hover:shadow-[0_4px_20px_rgba(0,0,0,0.09)] hover:-translate-y-0.5 transition-all duration-200 relative overflow-hidden ${
               c.alert ? "ring-2 ring-[#FF453A]/60" : ""
             }`}
           >
             <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-semibold text-muted-foreground line-clamp-1">
+              <span className="text-[11px] sm:text-xs font-semibold text-muted-foreground line-clamp-1">
                 {c.label}
               </span>
               <div className={`ios-squircle-icon ${c.color}`}>
                 <IconComponent className="w-4 h-4" strokeWidth={2.2} />
               </div>
             </div>
-            <div className="text-[26px] font-extrabold tracking-tight text-foreground leading-tight">
+            <div className="text-[20px] sm:text-[26px] font-extrabold tracking-tight text-foreground leading-tight">
               {c.value}
             </div>
-            <p className="text-xs text-muted-foreground mt-1">{c.subtext}</p>
+            <p className="text-[11px] sm:text-xs text-muted-foreground mt-1 line-clamp-2">{c.subtext}</p>
           </div>
         );
       })}

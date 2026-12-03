@@ -15,16 +15,16 @@ export function Header({ title, subtitle }: HeaderProps) {
   const { resolved, toggle: toggleTheme } = useTheme();
 
   return (
-    <header className="h-[68px] ios-glass border-b border-border/70 sticky top-0 z-20 px-6 flex items-center justify-between">
+    <header className="h-[60px] sm:h-[68px] ios-glass border-b border-border/70 sticky top-0 z-20 px-3 sm:px-6 flex items-center justify-between gap-2">
       {/* Title & Subtitle */}
-      <div>
+      <div className="min-w-0 flex-1 pe-1">
         {title ? (
           <div>
-            <h1 className="text-[22px] font-extrabold text-foreground tracking-tight leading-tight">
+            <h1 className="text-[16px] sm:text-[22px] font-extrabold text-foreground tracking-tight leading-tight truncate">
               {title}
             </h1>
             {subtitle && (
-              <p className="text-xs text-muted-foreground mt-0.5">{subtitle}</p>
+              <p className="text-[11px] sm:text-xs text-muted-foreground mt-0.5 truncate">{subtitle}</p>
             )}
           </div>
         ) : (
@@ -40,15 +40,15 @@ export function Header({ title, subtitle }: HeaderProps) {
       </div>
 
       {/* Right Controls */}
-      <div className="flex items-center gap-2.5">
+      <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
         {/* Language Switcher */}
         <button
           onClick={toggleLocale}
-          className="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-secondary/80 hover:bg-secondary text-xs font-bold text-foreground transition-all active:scale-95"
+          className="flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-full bg-secondary/80 hover:bg-secondary text-xs font-bold text-foreground transition-all active:scale-95"
           title={isArabic ? "التحويل للإنجليزية" : "Switch to Arabic"}
         >
           <Globe className="w-3.5 h-3.5 text-primary" />
-          <span>{locale === "ar" ? "English" : "العربية"}</span>
+          <span className="hidden sm:inline">{locale === "ar" ? "English" : "العربية"}</span>
         </button>
 
         {/* Light / dark toggle */}
@@ -71,7 +71,7 @@ export function Header({ title, subtitle }: HeaderProps) {
         </button>
 
         {/* User Info */}
-        <div className="flex items-center gap-2.5 ps-2.5">
+        <div className="hidden sm:flex items-center gap-2.5 ps-2.5">
           <div className="w-9 h-9 rounded-full bg-gradient-to-br from-primary to-[#0F5E63] flex items-center justify-center text-primary-foreground shadow-[0_2px_8px_rgba(0,69,73,0.28)]">
             <User className="w-4 h-4" />
           </div>

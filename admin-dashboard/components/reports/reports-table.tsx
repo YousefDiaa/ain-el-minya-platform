@@ -292,10 +292,10 @@ export function ReportsTable({ initialReports }: ReportsTableProps) {
                 </th>
                 <th className="p-3 text-start">{t("table.report_number")}</th>
                 <th className="p-3 text-start">{t("table.date")}</th>
-                <th className="p-3 text-start">{t("table.category")}</th>
-                <th className="p-3 text-start">{t("table.priority")}</th>
+                <th className="hidden md:table-cell p-3 text-start">{t("table.category")}</th>
+                <th className="hidden md:table-cell p-3 text-start">{t("table.priority")}</th>
                 <th className="p-3 text-start">{t("table.status")}</th>
-                <th className="p-3 text-start">{t("table.district")}</th>
+                <th className="hidden md:table-cell p-3 text-start">{t("table.district")}</th>
                 <th className="p-3 text-center">{t("table.actions")}</th>
               </tr>
             </thead>
@@ -392,16 +392,16 @@ export function ReportsTable({ initialReports }: ReportsTableProps) {
                           )}
                         </div>
                       </td>
-                      <td className="p-3">
+                      <td className="hidden md:table-cell p-3">
                         <span
                           className={`px-2 py-0.5 rounded-md text-[10px] font-semibold border ${cat.badgeClass}`}
                         >
                           {isArabic ? cat.label_ar : cat.label_en}
                         </span>
                       </td>
-                      <td className="p-3">{priorityBadge}</td>
+                      <td className="hidden md:table-cell p-3">{priorityBadge}</td>
                       <td className="p-3">{statusBadge}</td>
-                      <td className="p-3 text-foreground whitespace-nowrap">
+                      <td className="hidden md:table-cell p-3 text-foreground whitespace-nowrap">
                         {report.district || "المنيا"}
                       </td>
                       <td className="p-3 text-center">

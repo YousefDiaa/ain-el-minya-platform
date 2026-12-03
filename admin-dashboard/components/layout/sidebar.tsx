@@ -44,7 +44,7 @@ export function Sidebar() {
   ];
 
   return (
-    <aside className="w-64 ios-glass border-e border-border/70 h-screen sticky top-0 flex flex-col justify-between z-30 transition-all duration-300">
+    <aside className="hidden lg:flex w-64 ios-glass border-e border-border/70 h-screen sticky top-0 flex-col justify-between z-30 transition-all duration-300">
       <div>
         {/* Brand Header */}
         <div className="h-[72px] flex items-center gap-3 px-5 border-b border-border/60">
