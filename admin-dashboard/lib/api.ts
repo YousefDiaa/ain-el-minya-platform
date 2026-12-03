@@ -20,8 +20,22 @@ import {
 
 export { ALLOWED_TRANSITIONS };
 
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
+// The deployed dashboard talks to the hosted API. Without an explicit
+// NEXT_PUBLIC_API_URL at build time, a Vercel build would otherwise fall back to
+// localhost and every number on the page would be a placeholder.
+const HOSTED_API_URL = "https://ain-el-minya-api.onrender.com/api/v1";
+
+function resolveApiBaseUrl(): string {
+  const fromEnv = process.env.NEXT_PUBLIC_API_URL;
+  if (fromEnv) return fromEnv;
+  if (typeof window !== "undefined") {
+    const host = window.location.hostname;
+    if (host !== "localhost" && host !== "127.0.0.1") return HOSTED_API_URL;
+  }
+  return "http://localhost:8000/api/v1";
+}
+
+const API_BASE_URL = resolveApiBaseUrl();
 
 export function getPhotoUrl(url?: string | null): string {
   if (!url) return "";
