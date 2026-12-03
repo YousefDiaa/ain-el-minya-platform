@@ -1,9 +1,10 @@
 "use client";
 
 import React from "react";
-import { Bell, Globe, Moon, Sun, User } from "lucide-react";
+import { Globe, Moon, Sun, User } from "lucide-react";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { useTheme } from "@/components/providers/ThemeProvider";
+import { NotificationsBell } from "@/components/layout/notifications-bell";
 
 interface HeaderProps {
   title?: string;
@@ -62,13 +63,7 @@ export function Header({ title, subtitle }: HeaderProps) {
         </button>
 
         {/* Notifications */}
-        <button
-          className="w-9 h-9 rounded-full bg-secondary/80 hover:bg-secondary text-foreground/70 hover:text-foreground transition-all active:scale-95 relative flex items-center justify-center"
-          title={t("notifications")}
-        >
-          <Bell className="w-4 h-4" />
-          <span className="absolute top-1.5 end-1.5 w-2 h-2 bg-red-500 rounded-full ring-2 ring-card" />
-        </button>
+        <NotificationsBell />
 
         {/* User Info */}
         <div className="hidden sm:flex items-center gap-2.5 ps-2.5">

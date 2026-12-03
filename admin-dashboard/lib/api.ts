@@ -111,6 +111,30 @@ export async function fetchWithFallback<T>(
   }
 }
 
+export interface AdminNotification {
+  id: string;
+  user_id: string;
+  report_id?: string | null;
+  type: string;
+  title_ar?: string | null;
+  title_en?: string | null;
+  body_ar?: string | null;
+  body_en?: string | null;
+  is_read: boolean;
+  created_at: string;
+}
+
+/** In-app notifications for the signed-in staff account. */
+export const notificationsApi = {
+  list: () => fetchWithFallback<AdminNotification[]>("/notifications", []),
+  markRead: (id: string) =>
+    fetchWithFallback<{ message: string; id: string }>(
+      `/notifications/${id}/read`,
+      { message: "", id },
+      { method: "PATCH" }
+    ),
+};
+
 export const civicApi = {
   getDashboardKPIs: () =>
     fetchWithFallback<DashboardKPIResponse>("/admin/dashboard", MOCK_DASHBOARD_KPIS),
