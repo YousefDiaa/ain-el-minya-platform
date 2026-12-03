@@ -8,6 +8,31 @@ import '../../auth/providers/auth_provider.dart';
 import '../../report/data/offline_queue_service.dart';
 
 class ProfileScreen extends ConsumerWidget {
+  /// Falls back to a friendly label when the backend has no real name and
+  /// echoes the phone number back as the display name.
+  static String _displayName(String? raw) {
+    final name = (raw ?? '').trim();
+    final withoutPhoneChars = name.replaceAll(RegExp(r'[+\-\s\d]'), '');
+    if (name.isEmpty || withoutPhoneChars.isEmpty) return 'مواطن المنيا';
+    return name;
+  }
+
+  static String _roleLabel(String? role) {
+    switch ((role ?? '').toLowerCase()) {
+      case 'citizen':
+        return 'مواطن';
+      case 'admin':
+        return 'مسؤول';
+      case 'super_admin':
+        return 'مسؤول أعلى';
+      case 'employee':
+      case 'staff':
+        return 'موظف';
+      default:
+        return 'مواطن';
+    }
+  }
+
   const ProfileScreen({super.key});
 
   @override
@@ -44,7 +69,7 @@ class ProfileScreen extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            user?.displayName ?? 'مواطن المنيا',
+                            _displayName(user?.displayName),
                             style: const TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
@@ -67,7 +92,7 @@ class ProfileScreen extends ConsumerWidget {
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: Text(
-                              'الدور: ${user?.role ?? "مواطن"}',
+                              'الدور: ${_roleLabel(user?.role)}',
                               style: const TextStyle(
                                 fontSize: 11,
                                 color: AppTheme.civicGreen,

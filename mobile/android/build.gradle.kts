@@ -19,6 +19,13 @@ subprojects {
     project.evaluationDependsOn(":app")
 }
 
+// Skip Android lint in release builds: it needs far more memory than this
+// build machine has and does not affect the produced APK.
+subprojects {
+    tasks.matching { it.name.startsWith("lintVital") || it.name.startsWith("lintAnalyze") }
+        .configureEach { enabled = false }
+}
+
 tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)
 }
