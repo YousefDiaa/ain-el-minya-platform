@@ -51,33 +51,13 @@ const config: Config = {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
-        // Civic categories
+        // Civic categories (design-system hues)
         civic: {
-          water: {
-            DEFAULT: "#0284c7", // Sky 600
-            light: "#e0f2fe",
-            dark: "#0369a1",
-          },
-          garbage: {
-            DEFAULT: "#ea580c", // Orange 600
-            light: "#ffedd5",
-            dark: "#c2410c",
-          },
-          road: {
-            DEFAULT: "#475569", // Slate 600
-            light: "#f1f5f9",
-            dark: "#334155",
-          },
-          lighting: {
-            DEFAULT: "#eab308", // Yellow 500
-            light: "#fef9c3",
-            dark: "#ca8a04",
-          },
-          other: {
-            DEFAULT: "#8b5cf6", // Violet 500
-            light: "#ede9fe",
-            dark: "#7c3aed",
-          },
+          water: { DEFAULT: "#075985", light: "#E0F2FE", dark: "#0C4A6E" },
+          garbage: { DEFAULT: "#0F5E63", light: "#CAE5E7", dark: "#004549" },
+          road: { DEFAULT: "#9A3412", light: "#FFEDD5", dark: "#7C2D12" },
+          lighting: { DEFAULT: "#92400E", light: "#FEF3C7", dark: "#78350F" },
+          other: { DEFAULT: "#4B6364", light: "#ECEEEE", dark: "#3F4849" },
         },
         // Report Priorities & SLA Alert States
         priority: {
@@ -102,17 +82,17 @@ const config: Config = {
             border: "#047857",
           },
         },
-        // Status Colors
+        // Status colors (design-system semantic pairs)
         status: {
-          submitted: "#3b82f6",     // Blue
-          ai_analyzing: "#8b5cf6",  // Violet
-          pending_review: "#f59e0b",// Amber
-          routed: "#f97316",        // Orange
-          in_progress: "#06b6d4",   // Cyan
-          escalated: "#ef4444",     // Red
-          resolved: "#10b981",      // Emerald
-          rejected: "#64748b",      // Slate
-          duplicate: "#a855f7",     // Purple
+          submitted: "#075985",
+          ai_analyzing: "#0F5E63",
+          pending_review: "#92400E",
+          routed: "#92400E",
+          in_progress: "#9A3412",
+          escalated: "#9A3412",
+          resolved: "#166534",
+          rejected: "#6F7979",
+          duplicate: "#4B6364",
         },
       },
       borderRadius: {
@@ -122,7 +102,7 @@ const config: Config = {
       },
       fontFamily: {
         sans: [
-          "Cairo",
+          "IBM Plex Sans Arabic",
           "system-ui",
           "-apple-system",
           "BlinkMacSystemFont",
@@ -130,8 +110,13 @@ const config: Config = {
           "Roboto",
           "sans-serif",
         ],
-        arabic: ["Cairo", "Tahoma", "sans-serif"],
-        english: ["Inter", "system-ui", "sans-serif"],
+        arabic: ["IBM Plex Sans Arabic", "Tahoma", "sans-serif"],
+        english: ["IBM Plex Sans Arabic", "system-ui", "sans-serif"],
+        mono: ["IBM Plex Mono", "ui-monospace", "monospace"],
+      },
+      boxShadow: {
+        card: "0 2px 16px rgba(0, 28, 30, 0.05)",
+        dock: "0 8px 32px rgba(0, 28, 30, 0.12)",
       },
     },
   },

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { LanguageProvider } from "@/components/providers/LanguageProvider";
+import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import { AuthGate } from "@/components/auth/AuthGate";
 import { Sidebar } from "@/components/layout/sidebar";
 
@@ -18,6 +19,7 @@ export default function RootLayout({
   return (
     <html lang="ar" dir="rtl" suppressHydrationWarning>
       <body className="min-h-screen bg-background text-foreground antialiased selection:bg-primary/20 selection:text-primary">
+        <ThemeProvider>
         <LanguageProvider>
           <AuthGate>
           <div className="flex min-h-screen">
@@ -30,6 +32,7 @@ export default function RootLayout({
           </div>
           </AuthGate>
         </LanguageProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

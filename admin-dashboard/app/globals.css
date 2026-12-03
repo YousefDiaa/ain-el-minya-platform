@@ -1,71 +1,56 @@
-@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
 @import "leaflet/dist/leaflet.css";
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+/* عين المنيا civic design system tokens (from the Stitch design_system.md). */
 @layer base {
   :root {
-    --background: 240 11% 96%;
-    --foreground: 222.2 84% 4.9%;
-
+    --background: 150 17% 98%;
+    --foreground: 180 6% 10%;
     --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
-
+    --card-foreground: 180 6% 10%;
     --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
-
-    --primary: 211 100% 50%;
+    --popover-foreground: 180 6% 10%;
+    --primary: 183 100% 14%;
     --primary-foreground: 0 0% 100%;
-
-    --secondary: 240 5% 92%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-
-    --muted: 240 5% 92%;
-    --muted-foreground: 240 4% 46%;
-
-    --accent: 240 5% 92%;
-    --accent-foreground: 211 100% 42%;
-
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-
-    --border: 240 6% 90%;
-    --input: 240 6% 90%;
-    --ring: 211 100% 50%;
-
+    --secondary: 180 8% 95%;
+    --secondary-foreground: 180 6% 10%;
+    --muted: 180 6% 93%;
+    --muted-foreground: 186 7% 27%;
+    --accent: 184 38% 85%;
+    --accent-foreground: 183 100% 14%;
+    --destructive: 0 75% 42%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 180 3% 89%;
+    --input: 186 8% 77%;
+    --ring: 184 74% 22%;
     --radius: 1rem;
   }
 
   .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-
-    --primary: 217.2 91.2% 59.8%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 224.3 76.3% 48%;
+    --background: 180 8% 7%;
+    --foreground: 180 3% 89%;
+    --card: 180 6% 10%;
+    --card-foreground: 180 3% 89%;
+    --popover: 180 5% 12%;
+    --popover-foreground: 180 3% 89%;
+    --primary: 184 47% 70%;
+    --primary-foreground: 184 100% 11%;
+    --secondary: 180 5% 12%;
+    --secondary-foreground: 180 3% 89%;
+    --muted: 180 5% 16%;
+    --muted-foreground: 186 8% 77%;
+    --accent: 185 20% 25%;
+    --accent-foreground: 184 17% 68%;
+    --destructive: 6 100% 84%;
+    --destructive-foreground: 357 100% 21%;
+    --border: 186 7% 27%;
+    --input: 186 7% 27%;
+    --ring: 184 47% 70%;
+    --radius: 1rem;
   }
 }
 
@@ -125,10 +110,10 @@
 /* iOS-style design language */
 @layer components {
   .ios-card {
-    @apply rounded-2xl bg-card shadow-[0_1px_2px_rgba(0,0,0,0.04),0_4px_16px_rgba(0,0,0,0.05)] border border-black/[0.04];
+    @apply rounded-2xl bg-card shadow-card border border-border/70;
   }
   .ios-glass {
-    @apply bg-white/75 backdrop-blur-xl backdrop-saturate-150;
+    @apply bg-card/85 backdrop-blur-xl backdrop-saturate-150;
   }
   .ios-pill {
     @apply rounded-full inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold;
@@ -137,6 +122,10 @@
     @apply w-9 h-9 rounded-[0.65rem] flex items-center justify-center shadow-sm;
   }
   .ios-input {
-    @apply rounded-xl border-0 bg-secondary/70 px-4 py-2.5 text-sm outline-none ring-0 focus:bg-secondary transition-colors placeholder:text-muted-foreground/70;
+    @apply rounded-xl border border-border bg-card px-4 py-2.5 text-sm outline-none ring-0 focus:border-primary/60 transition-colors placeholder:text-muted-foreground/70;
+  }
+  .nums {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
   }
 }

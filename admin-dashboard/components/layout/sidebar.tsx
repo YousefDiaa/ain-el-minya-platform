@@ -44,10 +44,10 @@ export function Sidebar() {
   ];
 
   return (
-    <aside className="w-64 ios-glass border-e border-black/[0.06] h-screen sticky top-0 flex flex-col justify-between z-30 transition-all duration-300">
+    <aside className="w-64 ios-glass border-e border-border/70 h-screen sticky top-0 flex flex-col justify-between z-30 transition-all duration-300">
       <div>
         {/* Brand Header */}
-        <div className="h-[72px] flex items-center gap-3 px-5 border-b border-black/[0.05]">
+        <div className="h-[72px] flex items-center gap-3 px-5 border-b border-border/60">
           <div className="relative w-11 h-11 rounded-[0.85rem] overflow-hidden shadow-[0_2px_8px_rgba(7,34,59,0.25)]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -81,7 +81,7 @@ export function Sidebar() {
                   href={item.href}
                   className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[15px] transition-all duration-150 active:scale-[0.98] ${
                     item.active
-                      ? "bg-primary text-white font-bold shadow-[0_4px_12px_rgba(0,122,255,0.35)]"
+                      ? "bg-primary text-primary-foreground font-bold shadow-[0_4px_12px_rgba(0,69,73,0.25)]"
                       : "text-foreground/70 font-medium hover:bg-black/[0.04] hover:text-foreground"
                   }`}
                 >

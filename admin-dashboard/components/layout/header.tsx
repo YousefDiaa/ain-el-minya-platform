@@ -1,8 +1,9 @@
 "use client";
 
 import React from "react";
-import { Bell, Globe, User } from "lucide-react";
+import { Bell, Globe, Moon, Sun, User } from "lucide-react";
 import { useLanguage } from "@/components/providers/LanguageProvider";
+import { useTheme } from "@/components/providers/ThemeProvider";
 
 interface HeaderProps {
   title?: string;
@@ -11,9 +12,10 @@ interface HeaderProps {
 
 export function Header({ title, subtitle }: HeaderProps) {
   const { locale, toggleLocale, t, isArabic } = useLanguage();
+  const { resolved, toggle: toggleTheme } = useTheme();
 
   return (
-    <header className="h-[68px] ios-glass border-b border-black/[0.06] sticky top-0 z-20 px-6 flex items-center justify-between">
+    <header className="h-[68px] ios-glass border-b border-border/70 sticky top-0 z-20 px-6 flex items-center justify-between">
       {/* Title & Subtitle */}
       <div>
         {title ? (
@@ -49,18 +51,28 @@ export function Header({ title, subtitle }: HeaderProps) {
           <span>{locale === "ar" ? "English" : "العربية"}</span>
         </button>
 
+        {/* Light / dark toggle */}
+        <button
+          onClick={toggleTheme}
+          aria-label={resolved === "dark" ? "الوضع الفاتح" : "الوضع الليلي"}
+          title={resolved === "dark" ? "الوضع الفاتح" : "الوضع الليلي"}
+          className="w-9 h-9 rounded-full bg-secondary/80 hover:bg-secondary text-foreground/70 hover:text-foreground transition-all active:scale-95 flex items-center justify-center"
+        >
+          {resolved === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+        </button>
+
         {/* Notifications */}
         <button
           className="w-9 h-9 rounded-full bg-secondary/80 hover:bg-secondary text-foreground/70 hover:text-foreground transition-all active:scale-95 relative flex items-center justify-center"
           title={t("notifications")}
         >
           <Bell className="w-4 h-4" />
-          <span className="absolute top-1.5 end-1.5 w-2 h-2 bg-red-500 rounded-full ring-2 ring-white" />
+          <span className="absolute top-1.5 end-1.5 w-2 h-2 bg-red-500 rounded-full ring-2 ring-card" />
         </button>
 
         {/* User Info */}
         <div className="flex items-center gap-2.5 ps-2.5">
-          <div className="w-9 h-9 rounded-full bg-gradient-to-br from-primary to-sky-400 flex items-center justify-center text-white shadow-[0_2px_8px_rgba(0,122,255,0.35)]">
+          <div className="w-9 h-9 rounded-full bg-gradient-to-br from-primary to-[#0F5E63] flex items-center justify-center text-primary-foreground shadow-[0_2px_8px_rgba(0,69,73,0.28)]">
             <User className="w-4 h-4" />
           </div>
           <div className="hidden md:flex flex-col text-start">
