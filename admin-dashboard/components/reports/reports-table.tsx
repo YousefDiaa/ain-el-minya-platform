@@ -13,6 +13,7 @@ import {
   ChevronLeft,
   CheckSquare,
   Square,
+  ImageOff,
 } from "lucide-react";
 import { ReportResponse, ReportStatus } from "@/lib/types";
 import {
@@ -20,6 +21,7 @@ import {
   CIVIC_CATEGORIES,
   EL_MINYA_DISTRICTS,
   exportToCsv,
+  getPhotoUrl,
 } from "@/lib/api";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { ReportDetailModal } from "./report-detail-modal";
@@ -376,7 +378,13 @@ export function ReportsTable({ initialReports }: ReportsTableProps) {
                         />
                       </td>
                       <td className="p-3 font-bold text-foreground">
-                        {report.report_number}
+                        <div className="flex items-center gap-2">
+                          <ReportThumbnail
+                            url={report.photo_url}
+                            alt={report.report_number}
+                          />
+                          <span className="whitespace-nowrap">{report.report_number}</span>
+                        </div>
                       </td>
                       <td className="p-3 text-muted-foreground whitespace-nowrap text-xs">
                         <div>
@@ -454,5 +462,27 @@ export function ReportsTable({ initialReports }: ReportsTableProps) {
         />
       )}
     </div>
+  );
+}
+
+
+/** Small evidence thumbnail; falls back to a neutral tile when there is no photo. */
+function ReportThumbnail({ url, alt }: { url?: string | null; alt: string }) {
+  const src = getPhotoUrl(url);
+  if (!src) {
+    return (
+      <span className="w-9 h-9 rounded-lg bg-muted flex items-center justify-center shrink-0">
+        <ImageOff className="w-4 h-4 text-muted-foreground" />
+      </span>
+    );
+  }
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={src}
+      alt={alt}
+      loading="lazy"
+      className="w-9 h-9 rounded-lg object-cover border border-border shrink-0 bg-muted"
+    />
   );
 }

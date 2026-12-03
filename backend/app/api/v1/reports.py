@@ -349,9 +349,10 @@ async def submit_report(
             ])
         )
     )
-    category_label = clean_cat
-    if authority is not None and getattr(authority, "name_ar", None):
-        category_label = f"{clean_cat} — {authority.name_ar}"
+    label_res = await db.execute(
+        select(ReportCategory.label_ar).where(ReportCategory.key == clean_cat)
+    )
+    category_label_ar = label_res.scalar() or clean_cat
     place_label = (address or district or "محافظة المنيا").strip()
     for staff_id in staff_res.scalars().all():
         await create_notification(
@@ -361,7 +362,7 @@ async def submit_report(
             notification_type=NotificationTypeEnum.ASSIGNMENT.value,
             title_ar=f"بلاغ جديد ({report_num})",
             title_en=f"New report {report_num}",
-            body_ar=f"{category_label} — {place_label}. بانتظار المراجعة والتوجيه.",
+            body_ar=f"{category_label_ar} — {place_label}. بانتظار المراجعة والتوجيه.",
             body_en=f"{clean_cat} — {place_label}. Awaiting triage.",
         )
 
