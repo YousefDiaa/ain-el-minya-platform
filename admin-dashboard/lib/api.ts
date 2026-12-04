@@ -212,24 +212,30 @@ export const civicApi = {
     payload: ReportStatusUpdate
   ): Promise<ReportResponse> => {
     const existingIndex = MOCK_REPORTS.findIndex((r) => r.id === id || r.report_number === id);
-    const existing = existingIndex !== -1 ? MOCK_REPORTS[existingIndex] : MOCK_REPORTS[0];
-    const currentStatus = (payload.old_status || existing.status) as ReportStatus;
-    const newStatus = (payload.status || payload.new_status || currentStatus) as ReportStatus;
+    // The live dashboard has no mock reports, so this lookup usually finds nothing.
+    // The PATCH below must never depend on it.
+    const existing = existingIndex !== -1 ? MOCK_REPORTS[existingIndex] : undefined;
+    const currentStatus = (payload.old_status || existing?.status) as ReportStatus | undefined;
+    const newStatus = (payload.status || payload.new_status || currentStatus || "submitted") as ReportStatus;
 
-    // Enforce backend FSM transition rules so offline testing doesn't permit illegal transitions
-    const allowed = ALLOWED_TRANSITIONS[currentStatus] || [];
-    if (currentStatus !== newStatus && !allowed.includes(newStatus)) {
-      throw new Error(
-        `Invalid status transition from '${currentStatus}' to '${newStatus}'`
-      );
+    // Enforce backend FSM transition rules so offline testing doesn't permit illegal transitions.
+    // Only when the current status is known; the backend still validates the transition.
+    if (currentStatus && currentStatus !== newStatus) {
+      const allowed = ALLOWED_TRANSITIONS[currentStatus] || [];
+      if (!allowed.includes(newStatus)) {
+        throw new Error(
+          `Invalid status transition from '${currentStatus}' to '${newStatus}'`
+        );
+      }
     }
 
+    const base = (existing ?? {}) as ReportResponse;
     const updatedFallback: ReportResponse = {
-      ...existing,
+      ...base,
       status: newStatus,
-      resolution_note: payload.note || existing.resolution_note,
+      resolution_note: payload.note ?? base.resolution_note ?? null,
       updated_at: new Date().toISOString(),
-      resolved_at: newStatus === "resolved" ? new Date().toISOString() : existing.resolved_at,
+      resolved_at: newStatus === "resolved" ? new Date().toISOString() : base.resolved_at ?? null,
     };
 
     if (existingIndex !== -1) {
