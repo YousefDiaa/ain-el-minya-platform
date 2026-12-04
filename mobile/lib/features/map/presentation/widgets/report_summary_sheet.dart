@@ -34,12 +34,14 @@ class ReportSummarySheet extends ConsumerWidget {
       ),
       child: SafeArea(
         top: false,
-        child: Padding(
+        // The navigation dock floats above this sheet (it lives in the shell),
+        // so the actions need to clear its full height plus the device inset.
+        child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(
             AppSpacing.page,
             AppSpacing.md,
             AppSpacing.page,
-            AppSpacing.lg,
+            AppSpacing.lg + AppSpacing.dockClearance,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -125,21 +127,18 @@ class ReportSummarySheet extends ConsumerWidget {
                   Expanded(
                     child: OutlinedButton.icon(
                       onPressed: () async {
-                        final success = await ref
+                        final messenger = ScaffoldMessenger.of(context);
+                        final outcome = await ref
                             .read(mapStateProvider.notifier)
                             .upvoteReport(feature.id);
-                        if (context.mounted) {
-                          Navigator.of(context).pop();
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                success
-                                    ? 'تم تأييد البلاغ بنجاح'
-                                    : 'سبق لك تأييد هذا البلاغ أو حدث خطأ',
-                              ),
-                            ),
-                          );
-                        }
+                        if (!context.mounted) return;
+                        Navigator.of(context).pop();
+                        final message = switch (outcome) {
+                          UpvoteOutcome.success => 'تم تأييد البلاغ بنجاح',
+                          UpvoteOutcome.alreadyUpvoted => 'لقد قمت بتأييد هذا البلاغ مسبقاً',
+                          UpvoteOutcome.failed => 'تعذر تأييد البلاغ، تحقق من اتصالك بالإنترنت',
+                        };
+                        messenger.showSnackBar(SnackBar(content: Text(message)));
                       },
                       icon: const Icon(Icons.thumb_up_alt_outlined, size: 18),
                       label: Text(l10n.upvote),

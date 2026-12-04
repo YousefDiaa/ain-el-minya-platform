@@ -1,7 +1,11 @@
 import 'dart:async';
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/network/api_service.dart';
 import '../../report/data/models/report_model.dart';
+
+/// Result of a support (upvote) attempt, so the UI can say what happened.
+enum UpvoteOutcome { success, alreadyUpvoted, failed }
 
 class MapState {
   final bool isLoading;
@@ -104,17 +108,22 @@ class MapNotifier extends StateNotifier<MapState> {
     await fetchMapReports(category: category);
   }
 
-  Future<bool> upvoteReport(String reportId) async {
+  Future<UpvoteOutcome> upvoteReport(String reportId) async {
     try {
       final response = await _apiService.upvoteReport(reportId);
       if (response.statusCode == 200) {
-        // Refresh markers
+        // Refresh markers so the support count updates.
         await fetchMapReports(category: state.selectedCategory);
-        return true;
+        return UpvoteOutcome.success;
       }
-      return false;
+      return UpvoteOutcome.failed;
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 409) {
+        return UpvoteOutcome.alreadyUpvoted;
+      }
+      return UpvoteOutcome.failed;
     } catch (_) {
-      return false;
+      return UpvoteOutcome.failed;
     }
   }
 }
