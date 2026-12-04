@@ -35,7 +35,7 @@ function resolveApiBaseUrl(): string {
   return "http://localhost:8000/api/v1";
 }
 
-const API_BASE_URL = resolveApiBaseUrl();
+export const API_BASE_URL = resolveApiBaseUrl();
 
 export function getPhotoUrl(url?: string | null): string {
   if (!url) return "";

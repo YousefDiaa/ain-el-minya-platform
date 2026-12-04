@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from "react";
 
-const API =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
+// Same hosted-API resolution as the rest of the dashboard, so the login form does
+// not fall back to localhost on the deployed site.
+import { API_BASE_URL as API } from "@/lib/api";
 
 export function AuthGate({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = useState(false);
