@@ -1,5 +1,7 @@
 import 'dart:typed_data';
 import 'package:camera/camera.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:image_picker/image_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
@@ -59,6 +61,13 @@ class _CameraScreenState extends ConsumerState<CameraScreen> with WidgetsBinding
   }
 
   Future<void> _initializeCameraAndLocation() async {
+    // The camera plugin has no web implementation, so in a browser the report
+    // photo is chosen from the device instead of taken with a live viewfinder.
+    if (kIsWeb) {
+      await _checkAndAcquireLocation();
+      if (mounted) setState(() => _isInitializing = false);
+      return;
+    }
     try {
       _cameras = await availableCameras();
       if (_cameras.isNotEmpty) {
@@ -170,7 +179,8 @@ class _CameraScreenState extends ConsumerState<CameraScreen> with WidgetsBinding
   }
 
   Future<void> _onShutterTapped() async {
-    if (_controller == null || !_controller!.value.isInitialized || _isProcessing) return;
+    if (!kIsWeb && (_controller == null || !_controller!.value.isInitialized)) return;
+    if (_isProcessing) return;
 
     setState(() => _isProcessing = true);
 
@@ -203,9 +213,25 @@ class _CameraScreenState extends ConsumerState<CameraScreen> with WidgetsBinding
         }
       }
 
-      // 2. Capture photo from live camera sensor
-      final XFile rawPhoto = await _controller!.takePicture();
-      final Uint8List rawBytes = await rawPhoto.readAsBytes();
+      // 2. Capture the photo: live camera on a phone, a picked image on the web.
+      Uint8List rawBytes;
+      String? localFilePath;
+      if (kIsWeb) {
+        final picked = await ImagePicker().pickImage(
+          source: ImageSource.gallery,
+          maxWidth: 1600,
+          imageQuality: 90,
+        );
+        if (picked == null) {
+          if (mounted) setState(() => _isProcessing = false);
+          return;
+        }
+        rawBytes = await picked.readAsBytes();
+      } else {
+        final XFile rawPhoto = await _controller!.takePicture();
+        rawBytes = await rawPhoto.readAsBytes();
+        localFilePath = rawPhoto.path;
+      }
 
       // Get authenticated user ID
       final user = ref.read(authStateProvider).user;
@@ -217,7 +243,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen> with WidgetsBinding
         latitude: lat,
         longitude: lng,
         userId: userId,
-        localFilePath: rawPhoto.path,
+        localFilePath: localFilePath,
       );
 
       // 4. Save to report submission state
@@ -259,7 +285,8 @@ class _CameraScreenState extends ConsumerState<CameraScreen> with WidgetsBinding
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
 
-    if (_isInitializing || _controller == null || !_controller!.value.isInitialized) {
+    if (!kIsWeb &&
+        (_isInitializing || _controller == null || !_controller!.value.isInitialized)) {
       return Scaffold(
         backgroundColor: const Color(0xFF0B0F0F),
         body: Center(
@@ -290,8 +317,28 @@ class _CameraScreenState extends ConsumerState<CameraScreen> with WidgetsBinding
       body: Stack(
         fit: StackFit.expand,
         children: [
-          // 1. Live viewfinder.
-          Center(child: CameraPreview(_controller!)),
+          // 1. Live viewfinder on a phone; on the web the shutter opens the
+          // device's image picker, so the frame carries the instructions.
+          if (!kIsWeb)
+            Center(child: CameraPreview(_controller!))
+          else
+            Center(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.photo_camera_rounded, size: 64, color: Colors.white24),
+                    const SizedBox(height: AppSpacing.md),
+                    Text(
+                      'نسخة المتصفح: اضغط زر التصوير لاختيار صورة البلاغ من الجهاز',
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.bodyMedium?.copyWith(color: Colors.white70),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           CustomPaint(painter: GridPainter()),
 
           // 2. Top chrome.
