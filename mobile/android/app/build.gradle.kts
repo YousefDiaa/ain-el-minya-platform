@@ -5,6 +5,21 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// image_picker_android (added for the browser build) pins androidx.activity 1.12.4
+// and androidx.core 1.18.0, which demand a newer Android Gradle plugin than this
+// project uses. The APIs it actually calls exist in these older releases, so pin
+// them and keep the phone build on the same toolchain.
+configurations.all {
+    resolutionStrategy {
+        force(
+            "androidx.activity:activity:1.9.3",
+            "androidx.activity:activity-ktx:1.9.3",
+            "androidx.core:core:1.13.1",
+            "androidx.core:core-ktx:1.13.1",
+        )
+    }
+}
+
 android {
     namespace = "eg.ainelminya.app"
     compileSdk = flutter.compileSdkVersion

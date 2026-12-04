@@ -1,7 +1,7 @@
 name: ain_el_minya_mobile
 description: Smart Civic Reporting Mobile Application for El Minya Governorate, Egypt
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.0.1+2
 
 environment:
   sdk: '>=3.2.0 <4.0.0'
