@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pure — مشروب عصير</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;800&family=Fredoka:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{--c1:#8cd146;--c2:#2f7d32;--ink:#fff;--glass:rgba(255,255,255,.18);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root{--ink:#fff;--glass:rgba(0,0,0,.22)}}
+*{box-sizing:border-box;margin:0}
+html,body{min-height:100%}
+body{font-family:'Cairo',sans-serif;color:var(--ink);background:radial-gradient(circle at 50% 35%,var(--c1),var(--c2) 75%);transition:background .6s;overflow-x:hidden;min-height:100vh}
+.bg-num{position:fixed;inset:0;display:grid;place-items:center;font:600 min(70vw,420px)/1 'Fredoka',sans-serif;opacity:.12;pointer-events:none;transition:opacity .4s}
+header{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:18px 22px}
+.logo{font:600 34px 'Fredoka',sans-serif;letter-spacing:1px}
+.slogan{font-size:14px;font-weight:500;background:var(--glass);padding:6px 14px;border-radius:99px;backdrop-filter:blur(8px)}
+main{position:relative;z-index:2;text-align:center;padding:0 16px 30px}
+.stage{touch-action:pan-y;user-select:none;cursor:grab;perspective:900px;height:min(62vh,430px);display:grid;place-items:center;margin-top:6px}
+.can{height:100%;transform-style:preserve-3d;transition:transform .15s ease-out;animation:float 4s ease-in-out infinite}
+.can svg{height:100%;filter:drop-shadow(0 30px 25px rgba(0,0,0,.35))}
+.can.swap{animation:swap .7s cubic-bezier(.3,1.4,.5,1)}
+@keyframes float{50%{translate:0 -14px}}
+@keyframes swap{from{transform:rotateY(-540deg) scale(.5);opacity:0}to{transform:rotateY(0) scale(1);opacity:1}}
+.num{font:600 22px 'Fredoka';opacity:.9}
+h1{font:600 clamp(44px,12vw,84px)/1 'Fredoka',sans-serif;margin:4px 0}
+.name{font:600 clamp(26px,7vw,40px) 'Fredoka';letter-spacing:2px;min-height:1.3em}
+p.sub{font-size:16px;margin:4px auto 16px;max-width:30ch}
+.info{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 auto 14px;max-width:440px}.chip{background:var(--glass);backdrop-filter:blur(8px);padding:6px 12px;border-radius:14px;font-size:13px}.chip b{font-weight:800}
+.order{display:inline-block;margin:0 0 18px;padding:12px 34px;border-radius:99px;background:#fff;color:#1d1d1d;font:800 18px 'Cairo',sans-serif;text-decoration:none;box-shadow:0 10px 24px rgba(0,0,0,.25);transition:transform .25s;animation:pulse 2.4s ease-in-out infinite}.order:hover{transform:scale(1.07)}.order:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@keyframes pulse{50%{box-shadow:0 10px 24px rgba(0,0,0,.25),0 0 0 10px rgba(255,255,255,.25)}}
+button.order{border:0;cursor:pointer;margin:0}
+.addrow{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:18px}
+.qty{display:inline-flex;align-items:center;gap:10px;background:var(--glass);border-radius:99px;padding:4px 8px;backdrop-filter:blur(8px)}
+.qty button{width:34px;height:34px;border-radius:50%;border:0;cursor:pointer;background:#fff;color:#222;font:800 20px 'Cairo'}
+.qty span{min-width:22px;font:600 20px 'Fredoka'}
+.fab{position:relative;border:0;cursor:pointer;background:var(--glass);backdrop-filter:blur(8px);color:var(--ink);width:46px;height:46px;border-radius:50%;font-size:22px}
+.fab i{position:absolute;top:-4px;right:-4px;background:#fff;color:#222;border-radius:99px;min-width:20px;height:20px;font:800 12px/20px 'Cairo';font-style:normal}
+.fab.bump{animation:bump .4s}@keyframes bump{50%{transform:scale(1.3)}}
+.sheet{position:fixed;inset:0;z-index:5;display:none;background:rgba(0,0,0,.45);align-items:flex-end;justify-content:center}.sheet.open{display:flex}
+.panel{width:min(480px,100%);max-height:80vh;overflow:auto;background:#fff;color:#222;border-radius:24px 24px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom,0px));animation:rise .35s ease-out}
+@keyframes rise{from{transform:translateY(100%)}}
+.panel h2{font:800 20px 'Cairo';margin-bottom:6px;display:flex;justify-content:space-between}
+.panel h2 button{border:0;background:none;font-size:22px;cursor:pointer}
+.crow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid #eee;font-weight:800}
+.crow small{font:600 13px 'Fredoka';opacity:.6}
+.crow .qty{background:#f1f1f1;padding:2px 6px}.crow .qty button{width:28px;height:28px;font-size:16px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.total{display:flex;justify-content:space-between;font:800 18px 'Cairo';margin:14px 0}
+.panel .order{display:block;text-align:center;background:#25d366;color:#fff;animation:none;box-shadow:none}
+.empty{padding:24px 0;text-align:center;opacity:.6}
+html{scroll-behavior:smooth}
+.more{display:inline-block;margin-top:22px;color:var(--ink);font-weight:800;font-size:15px;text-decoration:none;opacity:.9}
+.about{position:relative;z-index:2;max-width:760px;margin:30px auto 0;padding:34px 22px 50px;text-align:center}
+.about h2{font:800 clamp(28px,7vw,40px) 'Cairo';margin-bottom:10px}
+.about p{font-size:17px;line-height:1.9;max-width:52ch;margin:0 auto 22px}
+.vals{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.val{background:var(--glass);backdrop-filter:blur(8px);border-radius:20px;padding:18px 12px}
+.val span{font-size:30px;display:block;margin-bottom:6px}
+.val b{font-weight:800;display:block;margin-bottom:2px}
+.val small{font-size:13px;opacity:.85}
+#pour{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:0}
+#pour.go{animation:ovl 3.8s forwards}
+@keyframes ovl{0%,85%{opacity:1}100%{opacity:0}}
+.stream{position:absolute;left:50%;top:0;width:12px;margin-left:-6px;height:calc(100% - 8vh - 240px);background:linear-gradient(90deg,var(--c1),rgba(255,255,255,.7),var(--c1));border-radius:0 0 8px 8px;transform-origin:top;transform:scaleY(0)}
+.go .stream{animation:strm 2.8s ease-in forwards}
+@keyframes strm{0%{transform:scaleY(0)}10%{transform:scaleY(1);opacity:1}72%{transform:scaleY(1);opacity:1}80%,100%{transform:scaleY(1);opacity:0}}
+.glass{position:absolute;left:50%;bottom:8vh;width:170px;height:250px;margin-left:-85px;filter:drop-shadow(0 18px 18px rgba(0,0,0,.3))}
+.liq{transform-origin:50% 100%;transform-box:fill-box;transform:scaleY(0)}
+.go .liq{animation:fillup 2.2s .3s ease-out forwards}
+@keyframes fillup{to{transform:scaleY(1)}}
+.bb{animation:rs 1.8s linear infinite}
+@keyframes rs{from{transform:translateY(0)}to{transform:translateY(-150px);opacity:0}}
+.cmp{position:relative;z-index:2;max-width:640px;margin:30px auto 0;padding:34px 18px 10px;text-align:center}
+.cmp h2{font:800 clamp(28px,7vw,40px) 'Cairo';margin-bottom:14px}
+.pick{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:18px}
+.pick span{font:600 18px 'Fredoka';opacity:.8}
+.pick select{flex:1;max-width:220px;border:0;border-radius:16px;padding:12px;background:var(--glass);color:var(--ink);font:800 16px 'Cairo';backdrop-filter:blur(8px)}
+.pick select option{color:#222}
+.pick select:focus-visible{outline:3px solid #fff}
+.chead{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.chead div{background:var(--glass);backdrop-filter:blur(8px);border-radius:20px;padding:14px 8px;font:600 20px 'Fredoka'}
+.chead i{display:block;font-size:44px;font-style:normal;animation:float 4s ease-in-out infinite}
+.metric{background:var(--glass);backdrop-filter:blur(8px);border-radius:20px;padding:14px;margin-bottom:10px;text-align:start}
+.metric b{display:block;font-weight:800;margin-bottom:8px}
+.bar{display:flex;align-items:center;gap:8px;margin:5px 0;direction:ltr}
+.bar div{height:14px;border-radius:99px;transition:width .7s cubic-bezier(.3,1.3,.5,1);min-width:6px}
+.bar small{font:600 13px 'Fredoka';white-space:nowrap}
+.diff{margin:12px 0 4px;font-weight:800}
+#intro{position:fixed;inset:0;z-index:20;background:linear-gradient(160deg,var(--d,#1f5a22),var(--c2));display:grid;place-items:center;overflow:hidden;cursor:pointer;animation:iout .8s 3.2s cubic-bezier(.7,0,.3,1) forwards}
+#intro.skip{animation-delay:0s}
+@keyframes iout{to{transform:translateY(-100%);visibility:hidden}}
+.wave{position:absolute;left:0;right:0;bottom:0;height:0;background:var(--c1);animation:wv 2s .2s ease-in-out forwards}
+.wave::before{content:"";position:absolute;left:-10%;right:-10%;top:-24px;height:48px;background:var(--c1);border-radius:50%;animation:sway 1.2s ease-in-out infinite alternate}
+@keyframes wv{to{height:62%}}@keyframes sway{to{transform:translateX(6%) scaleY(.7)}}
+.itxt{position:relative;text-align:center;color:#fff;text-shadow:0 4px 18px rgba(0,0,0,.35)}
+.il{font:600 clamp(80px,26vw,170px)/1 'Fredoka',sans-serif;display:flex;justify-content:center;direction:ltr}
+.il span{display:inline-block;transform:translateY(60px) scale(.3);opacity:0;animation:lt .6s cubic-bezier(.3,1.6,.5,1) forwards}
+.il span:nth-child(1){animation-delay:.5s}.il span:nth-child(2){animation-delay:.7s}.il span:nth-child(3){animation-delay:.9s}.il span:nth-child(4){animation-delay:1.1s}
+@keyframes lt{to{transform:none;opacity:1}}
+.isub{font:800 20px 'Cairo';opacity:0;margin-top:8px;animation:fi .6s 1.7s forwards}@keyframes fi{to{opacity:1}}
+@media (prefers-reduced-motion:reduce){#intro{display:none}}
+.mixglass{width:150px;height:220px;margin:0 auto 12px;filter:drop-shadow(0 16px 16px rgba(0,0,0,.3))}
+#mix input[type=range]{width:min(320px,80%);accent-color:#fff;margin:6px 0 10px}
+#mix .order{margin-top:14px}
+#mix .hint{font-size:14px;opacity:.85}
+html[lang=ar] .name{letter-spacing:0;font-family:'Cairo',sans-serif;font-weight:800}
+.foot{position:relative;z-index:2;text-align:center;padding:10px 16px 36px;font-size:15px}.foot b{font-weight:800}
+.shipmsg{font-size:14px;font-weight:800;margin-top:10px}.pbar{height:8px;background:#eee;border-radius:99px;overflow:hidden;margin:6px 0}.pbar i{display:block;height:100%;background:#25d366;border-radius:99px;transition:width .5s}
+#faq details{background:var(--glass);backdrop-filter:blur(8px);border-radius:18px;padding:14px 16px;margin-bottom:10px;text-align:start}
+#faq summary{font-weight:800;cursor:pointer}
+#faq details p{margin-top:8px;font-size:15px;line-height:1.8}
+.gal{perspective:700px;height:300px;display:grid;place-items:center;overflow:hidden}
+.ring{position:relative;width:70px;height:150px;transform-style:preserve-3d}
+.mc{position:absolute;inset:0;cursor:pointer;text-align:center;font:800 13px 'Cairo',sans-serif}
+.mc svg{width:70px;height:130px;filter:drop-shadow(0 12px 10px rgba(0,0,0,.3))}
+.mc small{display:block;margin-top:2px;font-size:13px}
+#gal .hint{font-size:14px;opacity:.85}
+.tabs{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.tab{border:0;cursor:pointer;color:var(--ink);background:var(--glass);backdrop-filter:blur(8px);padding:10px 16px;border-radius:18px;font:800 15px 'Cairo';display:flex;flex-direction:column;align-items:center;gap:2px;min-width:78px;transition:transform .25s,background .25s}
+.tab:hover{transform:translateY(-5px) scale(1.06)}
+.tab:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.tab[aria-selected=true]{background:#fff;color:#222;transform:translateY(-6px)}
+.tab b{font:600 13px 'Fredoka';opacity:.75}
+.bub{position:fixed;bottom:-30px;border-radius:50%;background:rgba(255,255,255,.28);border:1px solid rgba(255,255,255,.5);pointer-events:none;z-index:1;animation:up linear forwards}
+@keyframes up{to{transform:translateY(-115vh) translateX(var(--dx))}}
+.fruit{position:fixed;font-size:40px;z-index:1;pointer-events:none;animation:fall 1.6s ease-out forwards}
+@keyframes fall{from{transform:translate(0,0) scale(.3);opacity:1}to{transform:translate(var(--x),var(--y)) rotate(360deg) scale(1);opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="intro"><div class="wave"></div><div class="itxt"><div class="il"><span>p</span><span>u</span><span>r</span><span>e</span></div><div class="isub">مشروب أبدعه فريق</div></div></div>
+<div class="bg-num" id="bg">01</div>
+<header><div class="logo">pure</div><div style="display:flex;gap:10px"><button class="fab" id="lng" style="font:800 14px Cairo,sans-serif" aria-label="Language">EN</button><button class="fab" id="snd" aria-label="الصوت">🔊</button><button class="fab" id="fab" aria-label="السلة">🛒<i id="cnt">0</i></button></div></header>
+<main>
+  <div class="stage" id="stage">
+    <div class="can" id="can">
+      <svg viewBox="0 0 200 380" xmlns="http://www.w3.org/2000/svg" aria-label="علبة عصير pure">
+        <defs>
+          <linearGradient id="body" x1="0" x2="1">
+            <stop offset="0" id="s0" stop-color="#000"/><stop offset=".3" id="s1"/><stop offset=".55" id="s2"/><stop offset="1" id="s3"/>
+          </linearGradient>
+          <linearGradient id="metal" x1="0" x2="1"><stop offset="0" stop-color="#8d949b"/><stop offset=".4" stop-color="#f4f6f8"/><stop offset="1" stop-color="#7d848b"/></linearGradient>
+          <linearGradient id="shine" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".22" stop-color="#fff" stop-opacity=".6"/><stop offset=".3" stop-color="#fff" stop-opacity="0"/><stop offset=".85" stop-color="#fff" stop-opacity=".15"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient>
+        </defs>
+        <ellipse cx="100" cy="362" rx="60" ry="9" fill="#000" opacity=".25"/>
+        <path d="M38 52 V338 Q38 356 100 356 Q162 356 162 338 V52Z" id="bodyP" fill="url(#body)"/>
+        <ellipse cx="100" cy="52" rx="62" ry="14" fill="url(#metal)"/>
+        <ellipse cx="100" cy="50" rx="46" ry="9" fill="#cfd4d9" stroke="#8d949b" stroke-width="1.5"/>
+        <rect x="88" y="45" width="24" height="7" rx="3.5" fill="#9aa1a8"/>
+        <path d="M38 52 Q38 66 100 66 Q162 66 162 52 V74 Q162 88 100 88 Q38 88 38 74Z" fill="#fff" opacity=".18"/>
+        <text x="100" y="118" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="42" fill="#fff" id="t1">pure</text>
+        <text x="100" y="138" text-anchor="middle" font-family="Cairo,sans-serif" font-weight="800" font-size="13" fill="#fff">مشروب أبدعه فريق</text>
+        <g><animateTransform attributeName="transform" type="rotate" from="0 100 205" to="360 100 205" dur="10s" repeatCount="indefinite"/><path id="ring" d="M52 205 a48 48 0 1 1 96 0 a48 48 0 1 1 -96 0" fill="none"/><circle cx="100" cy="205" r="46" fill="none" stroke="#fff" stroke-opacity=".5" stroke-dasharray="2 4"/><text font-family="Cairo,sans-serif" font-weight="800" font-size="9.5" fill="#fff"><textPath href="#ring" xlink:href="#ring">مشروب أبدعه فريق ✦ مشروب أبدعه فريق ✦ مشروب أبدعه فريق ✦</textPath></text></g>
+        <text x="100" y="228" text-anchor="middle" font-size="70" id="emo">🍏</text>
+        <text x="100" y="278" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="22" fill="#fff" id="t2">Apple</text>
+        <text x="100" y="318" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="26" fill="#fff" opacity=".85" id="t3">01</text>
+        <path d="M38 52 V338 Q38 356 100 356 Q162 356 162 338 V52Z" fill="url(#shine)"/>
+      </svg>
+    </div>
+  </div>
+  <div class="num" id="num">01 / 05</div>
+  <h1>pure</h1>
+  <div class="name" id="name">Apple</div>
+  <p class="sub" id="sub">عصير تفاح منعش بطعم طبيعي</p>
+  <div class="info" id="info"></div>
+  <div class="addrow"><div class="qty"><button id="qm" aria-label="قلل">−</button><span id="qn">1</span><button id="qp" aria-label="زود">+</button></div><button class="order" id="add">أضف للسلة 🛒</button></div>
+  <div style="font-size:14px;opacity:.85;margin-bottom:12px">اسحب العلبة يمين أو شمال لتغيّر الطعم، واضغط عليها لتسكب العصير</div>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <a class="more" href="#about" onclick="document.getElementById('about').scrollIntoView();return false">من نحن ↓</a> &nbsp; <a class="more" href="#cmp" onclick="document.getElementById('cmp').scrollIntoView();return false">قارن الطعوم ↓</a> &nbsp; <a class="more" href="#faq" onclick="document.getElementById('faq').scrollIntoView();return false">الأسئلة الشائعة ↓</a>
+</main>
+<section class="cmp" id="gal"><h2>معرض الطعوم</h2><div class="hint">المس أي علبة لتختارها</div><div class="gal"><div class="ring" id="ring"></div></div></section>
+<section class="cmp" id="cmp"><h2>قارن بين طعمين</h2><div class="pick"><select id="ca" aria-label="الطعم الأول"></select><span>VS</span><select id="cb" aria-label="الطعم الثاني"></select></div><div id="cbody"></div></section>
+<section class="cmp" id="mix"><h2>اصنع خلطتك</h2><div class="pick"><select id="ma" aria-label="1"></select><span>+</span><select id="mb" aria-label="2"></select></div><svg class="mixglass" viewBox="0 0 170 250" style="overflow:visible"><defs><clipPath id="gm"><path d="M12 12 L158 12 L142 236 Q141 244 130 244 L40 244 Q29 244 28 236 Z"/></clipPath></defs><path d="M12 12 L158 12 L142 236 Q141 244 130 244 L40 244 Q29 244 28 236 Z" fill="rgba(255,255,255,.22)"/><g clip-path="url(#gm)"><rect id="lb" x="0" width="170" style="transition:y .5s,height .5s"/><rect id="la" x="0" width="170" style="transition:y .5s,height .5s"/></g><path d="M12 12 L158 12 L142 236 Q141 244 130 244 L40 244 Q29 244 28 236 Z" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="3"/></svg><div class="hint" id="mhint">حدد نسبة الطعم الأول</div><input type="range" id="mr" min="10" max="90" step="10" value="50" aria-label="ratio"><div class="diff" id="mname"></div><div id="mcal"></div><button class="order" id="madd">أضف الخلطة للسلة 🛒</button></section>
+<section class="cmp" id="faq"><h2>الأسئلة الشائعة</h2>
+<details><summary>التوصيل بياخد قد إيه؟</summary><p>التوصيل بيتم بعد تأكيد الطلب على واتساب، وبنحدد معاك الميعاد حسب منطقتك.</p></details>
+<details><summary>إزاي أدفع؟</summary><p>بنتفق معاك على طريقة الدفع في محادثة الواتساب بعد تأكيد الطلب.</p></details>
+<details><summary>ما هي المكونات؟</summary><p>pure ليه خمس نكهات فاكهة، والمكونات مكتوبة تحت كل طعم.</p></details>
+<details><summary>أقدر أطلب خلطة من طعمين؟</summary><p>أيوه، من قسم «اصنع خلطتك» اختار طعمين والنسبة وأضفها للسلة.</p></details>
+<details><summary>هل التوصيل مجاني؟</summary><p>التوصيل مجاني لما يوصل الطلب لـ 150 جنيه أو أكتر.</p></details></section>
+<section class="about" id="about">
+  <h2>من نحن</h2>
+  <p>pure مشروب أبدعه فريق صغير بيحب الفاكهة وطعمها الحقيقي. اخترنا اسم «pure» لأننا عايزين كل رشفة تكون صافية ومنعشة من غير تعقيد: خمس نكهات مختارة بعناية، كل واحدة ليها شخصيتها.</p>
+  <div class="vals">
+    <div class="val"><span>🍍</span><b>طعم صافي</b><small>نكهات حقيقية من الفاكهة</small></div>
+    <div class="val"><span>🎨</span><b>5 نكهات</b><small>تفاح وفراولة وبطيخ ومانجا وجوافة</small></div>
+    <div class="val"><span>👥</span><b>إبداع فريق</b><small>كل تفصيلة اتعملت بحب</small></div>
+  </div>
+</section>
+<footer class="foot"><span id="fl">تصميم:</span> <b id="fn">فارس الامين</b></footer>
+<script>
+var F=[
+{n:'Apple',ar:'عصير تفاح منعش بطعم طبيعي',e:'🍏',a:'#9be04a',b:'#2e7d32',d:'#1f5a22'},
+{n:'Strawberry',ar:'فراولة حلوة بنكهة غنية',e:'🍓',a:'#ff6b81',b:'#b0143a',d:'#7d0d29'},
+{n:'Watermelon',ar:'بطيخ بارد لإنعاش الصيف',e:'🍉',a:'#ff7a8a',b:'#1f8a4c',d:'#126b37'},
+{n:'Mango',ar:'مانجا استوائية ناعمة',e:'🥭',a:'#ffc93c',b:'#e07a00',d:'#a85a00'},
+{n:'Guava',ar:'جوافة بنكهة مميزة ومركّزة',e:'🍈',a:'#ff9db5',b:'#a8326a',d:'#7a2050'}
+];
+var D=[[110,'Apple juice, water, sugar, citric acid'],[120,'Strawberry puree, water, sugar, citric acid'],[90,'Watermelon juice, water, sugar, lime'],[140,'Mango pulp, water, sugar, vitamin C'],[130,'Guava pulp, water, sugar, citric acid']];
+var root=document.documentElement,can=document.getElementById('can'),stage=document.getElementById('stage'),tabs=document.getElementById('tabs');
+var tx=0,ty=0,cur=0;
+var lang='ar',EN=['Refreshing apple juice with a natural taste','Sweet strawberry with a rich flavor','Cool watermelon to refresh your summer','Smooth tropical mango','Guava with a distinctive, bold flavor'];
+var AR=['تفاح','فراولة','بطيخ','مانجا','جوافة'];function nm(i){return lang=='en'?F[i].n:AR[i]}
+function infoHTML(i){var en=lang=='en';return '<div class="chip"><b>'+(en?'Size':'الحجم')+'</b> 250 ml</div><div class="chip"><b>'+(en?'Calories':'السعرات')+'</b> '+D[i][0]+' kcal</div><div class="chip" dir="ltr"><b>Ingredients:</b> '+D[i][1]+'</div>'}
+function pad(i){return '0'+(i+1)}
+function pick(i,burst){
+  cur=i;var f=F[i];
+  root.style.setProperty('--c1',f.a);root.style.setProperty('--c2',f.b);root.style.setProperty('--d',f.d);
+  ['s0','s1','s2','s3'].forEach(function(id,k){document.getElementById(id).setAttribute('stop-color',[f.d,f.a,f.a,f.b][k])});
+  document.getElementById('emo').textContent=f.e;
+  document.getElementById('t2').textContent=nm(i);
+  document.getElementById('t3').textContent=pad(i);
+  document.getElementById('name').textContent=nm(i);
+  document.getElementById('sub').textContent=lang=='en'?EN[i]:f.ar;
+  document.getElementById('info').innerHTML=infoHTML(i);
+  document.getElementById('num').textContent=pad(i)+' / 05';
+  document.getElementById('bg').textContent=pad(i);
+  [].forEach.call(tabs.children,function(t,k){t.setAttribute('aria-selected',k==i)});
+  can.classList.remove('swap');void can.offsetWidth;can.classList.add('swap');
+  if(burst){fruits(f.e);snd('pop')}
+}
+F.forEach(function(f,i){
+  var b=document.createElement('button');b.className='tab';b.setAttribute('role','tab');
+  b.innerHTML='<span>'+f.e+'</span>'+nm(i)+'<b>'+pad(i)+'</b>';
+  b.onclick=function(){pick(i,true)};tabs.appendChild(b);
+});
+function fruits(e){
+  var r=can.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  for(var i=0;i<10;i++){var s=document.createElement('div');s.className='fruit';s.textContent=e;
+    s.style.left=cx+'px';s.style.top=cy+'px';
+    var a=Math.random()*6.28,d=120+Math.random()*180;
+    s.style.setProperty('--x',Math.cos(a)*d+'px');s.style.setProperty('--y',Math.sin(a)*d+'px');
+    document.body.appendChild(s);setTimeout(function(x){x.remove()},1700,s);}
+}
+var drag=false,onCan=false,sx=0,dx=0;
+stage.addEventListener('pointerdown',function(ev){onCan=ev.target.tagName!=='svg'&&!!ev.target.closest('#can svg');drag=true;sx=ev.clientX;dx=0;stage.setPointerCapture(ev.pointerId);stage.style.cursor='grabbing'});
+stage.addEventListener('pointermove',function(ev){if(drag)dx=ev.clientX-sx});
+function end(){
+  if(!drag)return;drag=false;stage.style.cursor='grab';
+  if(Math.abs(dx)>50)pick((cur+(dx<0?1:F.length-1))%F.length,true);
+  else if(onCan&&Math.abs(dx)<8)pour();
+  dx=0;
+}
+stage.addEventListener('pointerup',end);
+stage.addEventListener('pointercancel',function(){onCan=false;end()});
+function loop(t){
+  var ry=drag?dx/2.5:Math.sin(t/900)*38,rx=drag?0:Math.cos(t/1300)*6;
+  can.style.transform='rotateY('+ry+'deg) rotateX('+rx+'deg)';
+  requestAnimationFrame(loop);
+}
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches)requestAnimationFrame(loop);
+setInterval(function(){
+  var b=document.createElement('div');b.className='bub';var s=8+Math.random()*26;
+  b.style.cssText+='width:'+s+'px;height:'+s+'px;left:'+Math.random()*100+'vw;animation-duration:'+(6+Math.random()*6)+'s;--dx:'+(Math.random()*80-40)+'px';
+  document.body.appendChild(b);setTimeout(function(){b.remove()},12500);
+},450);
+pick(0,false);
+</script>
+<div id="pour" aria-hidden="true"><div class="stream"></div><div class="glass"><svg viewBox="0 0 170 250" style="width:100%;height:100%;overflow:visible"><defs><clipPath id="gc"><path d="M12 12 L158 12 L142 236 Q141 244 130 244 L40 244 Q29 244 28 236 Z"/></clipPath><linearGradient id="lq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--c1)"/><stop offset="1" style="stop-color:var(--d)"/></linearGradient></defs><path d="M12 12 L158 12 L142 236 Q141 244 130 244 L40 244 Q29 244 28 236 Z" fill="rgba(255,255,255,.22)"/><g clip-path="url(#gc)"><rect class="liq" x="0" y="45" width="170" height="205" fill="url(#lq)"/><circle class="bb" cx="60" cy="230" r="5" fill="#fff" opacity=".5"/><circle class="bb" cx="95" cy="235" r="3.5" fill="#fff" opacity=".5" style="animation-delay:.6s"/><circle class="bb" cx="118" cy="228" r="4.5" fill="#fff" opacity=".5" style="animation-delay:1.1s"/></g><path d="M12 12 L158 12 L142 236 Q141 244 130 244 L40 244 Q29 244 28 236 Z" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="3"/><text x="132" y="16" font-size="42" id="pe">🍏</text></svg></div></div>
+<div class="sheet" id="sheet"><div class="panel"><h2>سلة الطلبات <button id="close" aria-label="إغلاق">✕</button></h2><div id="clist"></div><div id="shipbox"></div><div class="total"><span>الإجمالي</span><span id="ctotal">0</span></div><a class="order" id="order" target="_blank" rel="noopener">اطلب الآن</a></div></div>
+<script>
+var H=document.getElementById.bind(document),PRICE=15,SHIP=20,FREE=150,cart={},q=1;
+try{var sv=JSON.parse(localStorage.getItem('pure-cart')||'{}');Object.keys(sv).forEach(function(k){if(/^([0-4]|m[0-4]_[0-4]_\d{2})$/.test(k)&&+sv[k]>0)cart[k]=Math.min(99,+sv[k])})}catch(e){}
+var TT={ar:{cal:'السعرات الحرارية',sweet:'الحلاوة',fresh:'الانتعاش',pickdiff:'اختار طعمين مختلفين للمقارنة',same:'الطعمان لهما نفس السعرات',higher:' أعلى بـ ',kc:' سعر حراري',empty:'السلة فاضية — اختار طعم وأضفه',egp:'جنيه',hello:'أهلاً، عايز أطلب من pure:',total:'الإجمالي',ship:'التوصيل',free:'مجاني',shipfee:'مصاريف التوصيل',addmore:'أضف',unlock:'للحصول على توصيل مجاني',freemsg:'التوصيل مجاني!',mcal:'السعرات: '},en:{cal:'Calories',sweet:'Sweetness',fresh:'Refreshing',pickdiff:'Pick two different flavors to compare',same:'Both flavors have the same calories',higher:' is higher by ',kc:' kcal',empty:'Your cart is empty — pick a flavor and add it',egp:'EGP',hello:'Hi, I would like to order from pure:',total:'Total',ship:'Delivery',free:'Free',shipfee:'Delivery fee',addmore:'Add',unlock:'more for free delivery',freemsg:'Free delivery unlocked!',mcal:'Calories: '}};
+function T(k){return TT[lang][k]}
+function ki(k){if(k[0]=='m'){var p=k.slice(1).split('_');return{e:'🥤',n:(lang=='en'?'Mix ':'خلطة ')+nm(p[0])+' '+p[2]+'% + '+nm(p[1])+' '+(100-p[2])+'%',s:'MIX'}}return{e:F[k].e,n:nm(k),s:pad(+k)}}
+var AC=null,muted=false;try{muted=localStorage.getItem('pure-mute')=='1'}catch(e){}
+function env(g,t,v,d){g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(0.0001,t+d)}
+function tone(f1,f2,t,d,v,type){var o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+d);env(g,t,v,d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.05)}
+function fizz(t,d,v){var n=AC.sampleRate*d,b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);for(var i=0;i<n;i++)a[i]=Math.random()*2-1;var s=AC.createBufferSource(),fl=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;fl.type='highpass';fl.frequency.value=4000;env(g,t,v,d);s.connect(fl);fl.connect(g);g.connect(AC.destination);s.start(t)}
+function snd(k){
+  if(muted)return;
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state=='suspended')AC.resume();var t=AC.currentTime;
+    if(k=='pop'){tone(300,800,t,.12,.25);fizz(t+.03,.3,.12)}
+    else if(k=='pour'){fizz(t,2,.1);for(var i=0;i<5;i++)tone(180+i*30,90,t+.4+i*.25,.12,.08)}
+    else{tone(880,880,t,.35,.2);tone(1320,1320,t+.09,.45,.18)}
+  }catch(e){}
+}
+function sicon(){H('snd').textContent=muted?'🔇':'🔊'}
+H('snd').onclick=function(){muted=!muted;try{localStorage.setItem('pure-mute',muted?'1':'0')}catch(e){}sicon();if(!muted)snd('pop')};
+sicon();
+function render(){
+  var n=0,t=0,h='',m=T('hello')+'\n';
+  Object.keys(cart).forEach(function(k){var c=cart[k];if(!c)return;n+=c;t+=c*PRICE;
+    h+='<div class="crow"><div>'+ki(k).e+' '+ki(k).n+' <small>'+ki(k).s+'</small></div><div class="qty"><button data-k="'+k+'" data-d="-1">−</button><span>'+c+'</span><button data-k="'+k+'" data-d="1">+</button></div><div>'+c*PRICE+'</div></div>';
+    m+='- '+ki(k).n+' ('+ki(k).s+') × '+c+'\n';});
+  var sh=(t&&t<FREE)?SHIP:0;m+=T('ship')+': '+(sh?sh+' '+T('egp'):T('free'))+'\n'+T('total')+': '+(t+sh)+' '+T('egp');
+  H('cnt').textContent=n;H('clist').innerHTML=h||'<div class="empty">'+T('empty')+'</div>';
+  H('ctotal').textContent=(t+sh)+' '+T('egp');
+  var sb='';if(t){sb=sh?'<div class="shipmsg">'+T('shipfee')+' '+SHIP+' '+T('egp')+' — '+T('addmore')+' '+(FREE-t)+' '+T('egp')+' '+T('unlock')+'</div><div class="pbar"><i style="width:'+Math.min(100,t/FREE*100)+'%"></i></div>':'<div class="shipmsg">🎉 '+T('freemsg')+'</div><div class="pbar"><i style="width:100%"></i></div>'}H('shipbox').innerHTML=sb;
+  try{localStorage.setItem('pure-cart',JSON.stringify(cart))}catch(e){}
+  var o=H('order');o.href=n?'https://wa.me/201092728334?text='+encodeURIComponent(m):'#';o.style.opacity=n?1:.4;o.style.pointerEvents=n?'auto':'none';
+}
+H('qm').onclick=function(){q=Math.max(1,q-1);H('qn').textContent=q};
+H('qp').onclick=function(){q=Math.min(20,q+1);H('qn').textContent=q};
+H('add').onclick=function(){cart[cur]=(cart[cur]||0)+q;q=1;H('qn').textContent=1;render();var f=H('fab');f.classList.remove('bump');void f.offsetWidth;f.classList.add('bump');fruits(F[cur].e);snd('ding')};
+H('clist').onclick=function(e){var b=e.target.closest('button');if(!b)return;cart[b.dataset.k]=Math.max(0,(cart[b.dataset.k]||0)+ +b.dataset.d);render()};
+H('fab').onclick=function(){H('sheet').classList.add('open')};
+H('close').onclick=function(){H('sheet').classList.remove('open')};
+H('sheet').onclick=function(e){if(e.target.id=='sheet')H('sheet').classList.remove('open')};
+function pour(){var p=H('pour');H('pe').textContent=F[cur].e;p.classList.remove('go');void p.offsetWidth;p.classList.add('go');snd('pour')}
+var S=[[3,4],[4,3],[3,5],[5,2],[4,3]],CA=H('ca'),CB=H('cb');
+function fillCmp(){var a=CA.value||0,b=CB.value||3;CA.length=0;CB.length=0;F.forEach(function(f,i){CA.add(new Option(f.e+' '+nm(i)+' ('+pad(i)+')',i));CB.add(new Option(f.e+' '+nm(i)+' ('+pad(i)+')',i))});CA.value=a;CB.value=b}
+fillCmp();
+function cmp(){
+  var a=+CA.value,b=+CB.value;
+  var rows=[[T('cal'),D[a][0],D[b][0],150,' kcal'],[T('sweet'),S[a][0],S[b][0],5,'/5'],[T('fresh'),S[a][1],S[b][1],5,'/5']];
+  var h='<div class="chead"><div><i>'+F[a].e+'</i>'+nm(a)+'</div><div><i>'+F[b].e+'</i>'+nm(b)+'</div></div>';
+  rows.forEach(function(r){h+='<div class="metric"><b>'+r[0]+'</b><div class="bar"><div style="width:'+r[1]/r[3]*85+'%;background:#fff"></div><small>'+r[1]+r[4]+'</small></div><div class="bar"><div style="width:'+r[2]/r[3]*85+'%;background:#ffd45e"></div><small>'+r[2]+r[4]+'</small></div></div>'});
+  var d=D[a][0]-D[b][0];
+  h+='<div class="diff">'+(a==b?T('pickdiff'):d==0?T('same'):(d>0?nm(a):nm(b))+T('higher')+Math.abs(d)+T('kc'))+'</div>';
+  H('cbody').innerHTML=h;
+}
+CA.onchange=CB.onchange=cmp;cmp();
+var MA=H('ma'),MB=H('mb'),MR=H('mr');
+function fillMix(){var a=MA.value||1,b=MB.value||3;MA.length=0;MB.length=0;F.forEach(function(f,i){MA.add(new Option(f.e+' '+nm(i),i));MB.add(new Option(f.e+' '+nm(i),i))});MA.value=a;MB.value=b}
+fillMix();
+function mix(){var a=+MA.value,b=+MB.value,p=MR.value/100,h1=205*p,la=H('la'),lb=H('lb');
+  la.setAttribute('fill',F[a].a);lb.setAttribute('fill',F[b].a);
+  [[la,45,h1],[lb,45+h1,205-h1]].forEach(function(r){r[0].setAttribute('y',r[1]);r[0].setAttribute('height',r[2]);r[0].style.y=r[1]+'px';r[0].style.height=r[2]+'px'});
+  H('mname').textContent=nm(a)+' '+MR.value+'% + '+nm(b)+' '+(100-MR.value)+'%';
+  H('mcal').textContent=T('mcal')+Math.round(D[a][0]*p+D[b][0]*(1-p))+' kcal';}
+MA.onchange=MB.onchange=MR.oninput=mix;mix();
+H('madd').onclick=function(){var k='m'+MA.value+'_'+MB.value+'_'+MR.value;cart[k]=(cart[k]||0)+1;render();var f=H('fab');f.classList.remove('bump');void f.offsetWidth;f.classList.add('bump');fruits('🥤');snd('ding')};
+var Q=function(s,i){return document.querySelectorAll(s)[i||0]};
+var L=[[Q('main>div[style]'),'Swipe the can left or right to change flavor, tap it to pour'],[Q('a.more',0),'About us ↓'],[Q('a.more',1),'Compare flavors ↓'],[H('add'),'Add to cart 🛒'],[Q('.panel h2').firstChild,'Your cart '],[Q('.total span'),'Total'],[H('order'),'Order now'],[Q('#cmp h2'),'Compare two flavors'],[Q('#gal h2'),'Flavor gallery'],[Q('#gal .hint'),'Tap any can to choose it'],[Q('#faq h2'),'Frequently asked questions'],[Q('a.more',2),'FAQ ↓'],[Q('#faq summary',0),'How long does delivery take?'],[Q('#faq p',0),'Delivery is arranged after your order is confirmed on WhatsApp, and we agree the time with you based on your area.'],[Q('#faq summary',1),'How can I pay?'],[Q('#faq p',1),'We agree on the payment method with you in the WhatsApp chat after confirming the order.'],[Q('#faq summary',2),'What are the ingredients?'],[Q('#faq p',2),'pure has five fruit flavors, and the ingredients are listed under each one.'],[Q('#faq summary',3),'Can I order a custom mix?'],[Q('#faq p',3),'Yes. In "Build your own mix" choose two flavors and the ratio, then add it to your cart.'],[Q('#faq summary',4),'Is delivery free?'],[Q('#faq p',4),'Delivery is free when your order reaches 150 EGP or more.'],[Q('#mix h2'),'Build your own mix'],[H('mhint'),'Set the share of the first flavor'],[H('madd'),'Add mix to cart 🛒'],[Q('.about h2'),'About us'],[Q('.about p'),'pure is a drink created by a small team that loves fruit and its real taste. We chose the name "pure" because we want every sip to be clean and refreshing, with no complication: five carefully chosen flavors, each with its own personality.'],[Q('.val b',0),'Pure taste'],[Q('.val small',0),'Real fruit flavors'],[Q('.val b',1),'5 flavors'],[Q('.val small',1),'Apple, strawberry, watermelon, mango and guava'],[Q('.val b',2),'Team creativity'],[Q('.val small',2),'Every detail made with love'],[Q('.isub'),'A drink created by a team'],[H('fl'),'Designed by'],[H('fn'),'Fares Al-Amin']];
+L.forEach(function(it){it.push(it[0].nodeType==3?it[0].nodeValue:it[0].textContent)});
+function applyLang(){var en=lang=='en',d=document.documentElement;d.lang=lang;d.dir=en?'ltr':'rtl';
+  L.forEach(function(it){var s=en?it[1]:it[2];if(it[0].nodeType==3)it[0].nodeValue=s;else it[0].textContent=s});
+  H('lng').textContent=en?'ع':'EN';
+  Q('#can svg > text[font-family="Cairo,sans-serif"]').textContent=en?'A drink by a team':'مشروب أبدعه فريق';
+  var rt=en?'Created by a team ✦ ':'مشروب أبدعه فريق ✦ ';Q('#can textPath').textContent=rt+rt+rt;
+  galLabels();fillCmp();fillMix();[].forEach.call(tabs.children,function(t,i){t.innerHTML='<span>'+F[i].e+'</span>'+nm(i)+'<b>'+pad(i)+'</b>'});H('name').textContent=nm(cur);H('t2').textContent=nm(cur);
+  H('sub').textContent=en?EN[cur]:F[cur].ar;H('info').innerHTML=infoHTML(cur);render();cmp();mix();}
+H('lng').onclick=function(){lang=lang=='ar'?'en':'ar';applyLang()};
+H('intro').onclick=function(){this.classList.add('skip')};
+var RING=H('ring'),RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+F.forEach(function(f,i){var d=document.createElement('div');d.className='mc';
+  d.innerHTML='<svg viewBox="0 0 70 130"><defs><linearGradient id="mg'+i+'" x1="0" x2="1"><stop offset="0" stop-color="'+f.d+'"/><stop offset=".35" stop-color="'+f.a+'"/><stop offset=".6" stop-color="'+f.a+'"/><stop offset="1" stop-color="'+f.b+'"/></linearGradient></defs><path d="M6 14 V112 Q6 124 35 124 Q64 124 64 112 V14Z" fill="url(#mg'+i+')"/><ellipse cx="35" cy="14" rx="29" ry="6" fill="#dfe3e7"/><text x="35" y="50" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="15" fill="#fff">pure</text><text x="35" y="88" text-anchor="middle" font-size="30">'+f.e+'</text><path d="M6 14 V112 Q6 124 35 124 Q64 124 64 112 V14Z" fill="#fff" opacity=".12"/></svg><small></small>';
+  d.onclick=function(){pick(i,true);scrollTo({top:0,behavior:'smooth'})};RING.appendChild(d)});
+function galLabels(){[].forEach.call(RING.children,function(d,i){d.lastChild.textContent=nm(i)})}galLabels();
+function gl(t){var a=scrollY*.3+t*.012;[].forEach.call(RING.children,function(d,i){var th=i*72+a,c=Math.cos(th*Math.PI/180);d.style.transform='rotateY('+th+'deg) translateZ(150px) rotateY('+(-th)+'deg)';d.style.opacity=.5+.5*(c+1)/2;d.style.zIndex=Math.round(c*10)+10});if(!RM)requestAnimationFrame(gl)}
+gl(0);if(RM)addEventListener('scroll',function(){gl(0)});
+render();
+</script>
+</body>
+</html>
